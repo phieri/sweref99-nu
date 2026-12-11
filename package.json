@@ -9,20 +9,23 @@
     "test:coverage": "jest --coverage"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.4",
-    "@babel/preset-env": "^8.1.4",
-    "@babel/preset-typescript": "^8.0.7",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
     "@types/jest": "^30.0.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "proj4": "2.22.0",
+    "proj4": "2.23.0",
     "typescript": "^7.0.2"
   },
   "overrides": {
-    "glob": "^13.0.6",
-    "test-exclude": "^7.0.2",
-    "jsdom": "^28.1.0",
-    "brace-expansion": "^5.0.12"
+    "glob": "^15.0.3",
+    "test-exclude": {
+      ".": "^8.0.0",
+      "minimatch": "^11.0.12"
+    },
+    "jsdom": "^31.2.0",
+    "brace-expansion": "^5.1.4"
   }
 }

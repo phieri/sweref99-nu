@@ -6,7 +6,7 @@ This repository contains a lightweight Swedish PWA that captures GNSS coordinate
 The codebase is intentionally small and focused. Most application logic belongs in `src/script.ts`. `_site/` contains **both** maintained source (HTML, CSS, manifest, service worker) and generated/downloaded assets; do not treat the whole directory as build output.
 
 ## First-time agent workflow
-From the repository root, use Node.js 24 (as in CI) and this sequence:
+From the repository root, use Node.js 26 (as in CI) and this sequence:
 
 1. Install dependencies in a fresh checkout:
    ```bash
@@ -74,7 +74,7 @@ These are real repo-level pitfalls that are worth documenting for future agents:
 - Runtime issue: the app depends on HTTPS or localhost for geolocation and service worker behavior in browsers.
   - Workaround: run the app via a local server or use a secure origin; do not assume `file://` will work.
 - Local site issue: `make script.js` alone does not create `_site/proj4.js` or `_site/pico.min.css`, and the service worker precaches those files and icons.
-  - Workaround: for a full local browser test, follow the pinned runtime downloads in `.github/workflows/ci.yml` (PROJ4JS `v2.22.0` release asset and Pico.css `v2.1.1`) and generate missing icons with `make icons` before serving `_site/`.
+  - Workaround: for a full local browser test, follow the pinned runtime downloads in `.github/workflows/ci.yml` (PROJ4JS `v2.23.0` release asset and Pico.css `v2.1.1`) and generate missing icons with `make icons` before serving `_site/`.
 - Cache issue: stale installations continue to use old assets until the service worker cache version changes.
   - Workaround: increment `CACHE_VERSION` in `_site/sw.js` whenever user-visible behavior or assets change.
 

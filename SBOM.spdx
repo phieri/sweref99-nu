@@ -19,14 +19,14 @@ PackageCopyrightText: NOASSERTION
 # PROJ4JS Library
 PackageName: PROJ4JS
 SPDXID: SPDXRef-Package-PROJ4JS
-PackageVersion: 2.22.0
+PackageVersion: 2.23.0
 PackageSupplier: Person: Mike Adair et al.
-PackageDownloadLocation: https://github.com/proj4js/proj4js/releases/download/v2.22.0/dist.zip
+PackageDownloadLocation: https://github.com/proj4js/proj4js/releases/download/v2.23.0/dist.zip
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: Copyright (c) 2014, Mike Adair et al.
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/proj4@2.22.0
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/proj4@2.23.0
 
 # Pico.css
 PackageName: Pico.css
@@ -55,38 +55,38 @@ ExternalRef: PACKAGE-MANAGER purl pkg:npm/typescript@7.0.2
 # @babel/core
 PackageName: @babel/core
 SPDXID: SPDXRef-Package-babel-core
-PackageVersion: 8.1.0
+PackageVersion: 8.1.5
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/@babel/core
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/core@8.1.0
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/core@8.1.5
 
 # @babel/preset-env
 PackageName: @babel/preset-env
 SPDXID: SPDXRef-Package-babel-preset-env
-PackageVersion: 8.0.2
+PackageVersion: 8.1.5
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/@babel/preset-env
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-env@8.0.2
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-env@8.1.5
 
 # @babel/preset-typescript
 PackageName: @babel/preset-typescript
 SPDXID: SPDXRef-Package-babel-preset-typescript
-PackageVersion: 8.0.1
+PackageVersion: 8.1.5
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/@babel/preset-typescript
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-typescript@8.0.1
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-typescript@8.1.5
 
 # @types/jest
 PackageName: @types/jest
@@ -103,38 +103,38 @@ ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40types/jest@30.0.0
 # Jest
 PackageName: jest
 SPDXID: SPDXRef-Package-jest
-PackageVersion: 30.5.0
+PackageVersion: 30.5.2
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/jest
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/jest@30.5.0
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/jest@30.5.2
 
 # jest-environment-jsdom
 PackageName: jest-environment-jsdom
 SPDXID: SPDXRef-Package-jest-environment-jsdom
-PackageVersion: 30.5.0
+PackageVersion: 30.5.2
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/jest-environment-jsdom
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/jest-environment-jsdom@30.5.0
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/jest-environment-jsdom@30.5.2
 
 # babel-jest
 PackageName: babel-jest
 SPDXID: SPDXRef-Package-babel-jest
-PackageVersion: 30.5.0
+PackageVersion: 30.5.2
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/babel-jest
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/babel-jest@30.5.0
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/babel-jest@30.5.2
 
 # Relationships
 Relationship: SPDXRef-Package-sweref99-nu DEPENDS_ON SPDXRef-Package-PROJ4JS
