@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.4",
   "serialNumber": "urn:uuid:8c9c56cd-2316-4126-a435-509ccd4699ed",
-  "version": 3,
+  "version": 4,
   "metadata": {
-    "timestamp": "2026-09-30T20:09:43Z",
+    "timestamp": "2026-12-11T09:55:00Z",
     "tools": [
       {
         "name": "manual",
@@ -39,9 +39,9 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "proj4js-2.22.0",
+      "bom-ref": "proj4js-2.23.0",
       "name": "PROJ4JS",
-      "version": "2.22.0",
+      "version": "2.23.0",
       "description": "JavaScript coordinate transformation library used at runtime and by the test suite",
       "scope": "required",
       "licenses": [
@@ -63,11 +63,11 @@
         },
         {
           "type": "distribution",
-          "url": "https://github.com/proj4js/proj4js/releases/download/v2.22.0/dist.zip"
+          "url": "https://github.com/proj4js/proj4js/releases/download/v2.23.0/dist.zip"
         },
         {
           "type": "distribution",
-          "url": "https://www.npmjs.com/package/proj4/v/2.22.0"
+          "url": "https://www.npmjs.com/package/proj4/v/2.23.0"
         }
       ]
     },
@@ -125,9 +125,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "babel-core-8.1.0",
+      "bom-ref": "babel-core-8.1.5",
       "name": "@babel/core",
-      "version": "8.1.0",
+      "version": "8.1.5",
       "description": "Babel compiler core",
       "scope": "optional",
       "licenses": [
@@ -146,9 +146,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "babel-preset-env-8.0.2",
+      "bom-ref": "babel-preset-env-8.1.5",
       "name": "@babel/preset-env",
-      "version": "8.0.2",
+      "version": "8.1.5",
       "description": "Babel preset for environment-targeted transpilation",
       "scope": "optional",
       "licenses": [
@@ -167,9 +167,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "babel-preset-typescript-8.0.1",
+      "bom-ref": "babel-preset-typescript-8.1.5",
       "name": "@babel/preset-typescript",
-      "version": "8.0.1",
+      "version": "8.1.5",
       "description": "Babel preset for TypeScript syntax",
       "scope": "optional",
       "licenses": [
@@ -209,9 +209,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "jest-30.5.0",
+      "bom-ref": "jest-30.5.2",
       "name": "jest",
-      "version": "30.5.0",
+      "version": "30.5.2",
       "description": "JavaScript testing framework",
       "scope": "optional",
       "licenses": [
@@ -230,9 +230,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "jest-environment-jsdom-30.5.0",
+      "bom-ref": "jest-environment-jsdom-30.5.2",
       "name": "jest-environment-jsdom",
-      "version": "30.5.0",
+      "version": "30.5.2",
       "description": "Browser-like jsdom environment for Jest",
       "scope": "optional",
       "licenses": [
@@ -251,9 +251,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "babel-jest-30.5.0",
+      "bom-ref": "babel-jest-30.5.2",
       "name": "babel-jest",
-      "version": "30.5.0",
+      "version": "30.5.2",
       "description": "Jest transformer for Babel",
       "scope": "optional",
       "licenses": [
@@ -275,16 +275,16 @@
     {
       "ref": "sweref99-nu",
       "dependsOn": [
-        "proj4js-2.22.0",
+        "proj4js-2.23.0",
         "picocss-2.1.1",
         "typescript-7.0.2",
-        "babel-core-8.1.0",
-        "babel-preset-env-8.0.2",
-        "babel-preset-typescript-8.0.1",
+        "babel-core-8.1.5",
+        "babel-preset-env-8.1.5",
+        "babel-preset-typescript-8.1.5",
         "types-jest-30.0.0",
-        "jest-30.5.0",
-        "jest-environment-jsdom-30.5.0",
-        "babel-jest-30.5.0"
+        "jest-30.5.2",
+        "jest-environment-jsdom-30.5.2",
+        "babel-jest-30.5.2"
       ]
     }
   ]
