@@ -73,32 +73,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "picocss-2.1.1",
-      "name": "Pico.css",
-      "version": "2.1.1",
-      "description": "Minimal CSS Framework for semantic HTML",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "Copyright (c) 2019-2024 Lucas Larroche",
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://picocss.com/"
-        },
-        {
-          "type": "distribution",
-          "url": "https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "typescript-7.0.2",
       "name": "TypeScript",
       "version": "7.0.2",
@@ -276,7 +250,6 @@
       "ref": "sweref99-nu",
       "dependsOn": [
         "proj4js-2.23.0",
-        "picocss-2.1.1",
         "typescript-7.0.2",
         "babel-core-8.1.5",
         "babel-preset-env-8.1.5",

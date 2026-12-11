@@ -30,7 +30,7 @@ From the repository root, use Node.js 26 (as in CI) and this sequence:
    ```
    This requires `librsvg2-bin` and `imagemagick` on the host.
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, and `make script.js`, generates icons on cache misses, downloads `proj4.js` and `pico.min.css`, injects build information into the about page, and deploys from `main`. Markdown-only changes are excluded from its triggers.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, and `make script.js`, generates icons on cache misses, downloads `proj4.js`, injects build information into the about page, and deploys from `main`. Markdown-only changes are excluded from its triggers.
 
 ## Key files
 - `src/script.ts` — browser logic, coordinate validation, transformation, UI state, geolocation handling
@@ -46,7 +46,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, and `make script.js`,
 
 ## What to change and what not to change
 - Edit `src/script.ts` for application logic, `tests/` for behavior coverage, and the maintained `_site/` files for markup, styles, manifest, or offline behavior.
-- Do not hand-edit `_site/script.js`, `_site/script.js.map`, downloaded `_site/proj4.js` or `_site/pico.min.css`, or generated icons; `tsconfig.json` emits the browser script to `_site/`.
+- Do not hand-edit `_site/script.js`, `_site/script.js.map`, downloaded `_site/proj4.js`, or generated icons; `tsconfig.json` emits the browser script to `_site/`.
 - If a user-facing app asset or behavior changes, bump `CACHE_VERSION` in `_site/sw.js` so cached clients load the new version. Documentation-only changes do not need a cache bump.
 - Keep UI copy in Swedish unless the change is clearly technical and the surrounding file already uses English.
 
@@ -73,8 +73,8 @@ These are real repo-level pitfalls that are worth documenting for future agents:
   - Workaround: install `librsvg2-bin` and `imagemagick` via `apt-get`.
 - Runtime issue: the app depends on HTTPS or localhost for geolocation and service worker behavior in browsers.
   - Workaround: run the app via a local server or use a secure origin; do not assume `file://` will work.
-- Local site issue: `make script.js` alone does not create `_site/proj4.js` or `_site/pico.min.css`, and the service worker precaches those files and icons.
-  - Workaround: for a full local browser test, follow the pinned runtime downloads in `.github/workflows/ci.yml` (PROJ4JS `v2.23.0` release asset and Pico.css `v2.1.1`) and generate missing icons with `make icons` before serving `_site/`.
+- Local site issue: `make script.js` alone does not create `_site/proj4.js`, and the service worker precaches that file and icons.
+  - Workaround: for a full local browser test, follow the pinned PROJ4JS `v2.23.0` runtime download in `.github/workflows/ci.yml` and generate missing icons with `make icons` before serving `_site/`.
 - Cache issue: stale installations continue to use old assets until the service worker cache version changes.
   - Workaround: increment `CACHE_VERSION` in `_site/sw.js` whenever user-visible behavior or assets change.
 
@@ -92,7 +92,7 @@ If dependency versions are changed, update the repository’s SBOM artifacts and
 - `SBOM-README.md`
 
 For this repo, dependency versions must be kept aligned with both:
-- `.github/workflows/ci.yml` for runtime assets like `proj4.js` and `pico.min.css`
+- `.github/workflows/ci.yml` for runtime assets like `proj4.js`
 - `package-lock.json` / `package.json` for build and test dependencies
 
 ## CI/CD pipeline summary
@@ -101,7 +101,7 @@ The GitHub Actions pipeline is the source of truth for release behavior:
 2. Run `npm test`
 3. Build TypeScript with `make script.js`
 4. Generate icons on a cache miss
-5. Download pinned `proj4.js` and `pico.min.css`, and insert build time/commit into `_site/om.html` during CI (leave its local placeholder intact)
+5. Download pinned `proj4.js`, and insert build time/commit into `_site/om.html` during CI (leave its local placeholder intact)
 6. Publish the site to GitHub Pages on `main`
 
 There is no lint step in CI today; the meaningful validation is the existing test suite plus the TypeScript build.
