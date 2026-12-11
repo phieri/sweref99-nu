@@ -93,4 +93,22 @@ describe('ScreenWakeLockManager', () => {
 		// The sentinel acquired after release() was called must itself be released
 		expect(inflightSentinel.released).toBe(true);
 	});
+
+	test('should clear a pending cancellation when an in-flight request fails', async () => {
+		const sentinel = new MockWakeLockSentinel();
+		const request: jest.MockedFunction<RequestWakeLock> = jest
+			.fn<RequestWakeLock>()
+			.mockRejectedValueOnce(new Error('Wake lock unavailable'))
+			.mockResolvedValueOnce(sentinel);
+		const manager = new ScreenWakeLockManager({ request }, () => false);
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+		const requestPromise = manager.request();
+		await manager.release();
+		await requestPromise;
+		await manager.request();
+
+		expect(request).toHaveBeenCalledTimes(2);
+		expect(sentinel.released).toBe(false);
+	});
 });

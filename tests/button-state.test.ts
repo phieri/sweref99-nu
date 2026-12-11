@@ -171,4 +171,24 @@ describe('button state integration', () => {
 		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		expect(shareButton.disabled).toBe(false);
 	});
+
+	it('restores stopped controls when starting the geolocation watch throws', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		installShareSupport();
+		installProj4();
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		geolocation.watchPosition.mockImplementation(() => {
+			throw new Error('Geolocation is unavailable');
+		});
+		await loadApplicationModule();
+
+		const posButton = getRequiredElement('pos-btn', HTMLButtonElement);
+		const stopButton = getRequiredElement('stop-btn', HTMLButtonElement);
+		posButton.click();
+
+		expect(posButton.disabled).toBe(false);
+		expect(stopButton.disabled).toBe(true);
+		expect(getRequiredElement('notification-title', HTMLSpanElement).textContent).toBe('Positioneringsfel');
+	});
 });
