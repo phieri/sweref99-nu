@@ -112,7 +112,23 @@ pre {
 }
 
 .coords {
-	font-size: 1.5rem;
+	font-size: 1.1rem;
+}
+
+#details-sweref {
+	border-color: AccentColor;
+	background: color-mix(in srgb, Canvas 94%, AccentColor);
+}
+
+#details-sweref summary,
+#details-sweref .coords {
+	color: AccentColor;
+}
+
+#details-sweref .coords {
+	font-size: clamp(2rem, 9vw, 2.75rem);
+	font-weight: 650;
+	line-height: 1.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -140,9 +156,15 @@ pre {
 }
 
 #details-metadata > [role="group"] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 1rem;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: center;
+	gap: 0.5rem clamp(0.25rem, 2vw, 0.75rem);
+}
+
+#details-metadata > [role="group"] > * {
+	min-width: 0;
+	text-align: center;
 }
 
 #avg-meta {
@@ -175,6 +197,25 @@ button {
 	font: inherit;
 	cursor: pointer;
 	padding: 0.5rem 1rem;
+	border: 1px solid GrayText;
+	border-radius: 0.4rem;
+	background: Canvas;
+	color: CanvasText;
+}
+
+button:not(.secondary):not(:disabled) {
+	border-color: AccentColor;
+	background: AccentColor;
+	color: AccentColorText;
+}
+
+button.secondary {
+	border-color: AccentColor;
+	background: color-mix(in srgb, Canvas 90%, AccentColor);
+}
+
+button:disabled {
+	opacity: 0.65;
 }
 
 button:disabled {
