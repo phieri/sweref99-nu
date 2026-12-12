@@ -115,16 +115,6 @@ pre {
 	font-size: 1.1rem;
 }
 
-#details-sweref {
-	border-color: AccentColor;
-	background: color-mix(in srgb, Canvas 94%, AccentColor);
-}
-
-#details-sweref summary,
-#details-sweref .coords {
-	color: AccentColor;
-}
-
 #details-sweref .coords {
 	font-size: clamp(2rem, 9vw, 2.75rem);
 	font-weight: 650;
@@ -270,7 +260,7 @@ dialog {
 }
 
 dialog::backdrop {
-	background: rgb(0 0 0 / 0.5);
+	background: rgb(0 0 0 / 0.4);
 }
 
 dialog h3 {
