@@ -4,6 +4,7 @@ import {
 	getRequiredElement,
 	installGeolocationHarness,
 	installProj4,
+	installProj4Mock,
 	installShareSupport,
 	loadApplicationModule,
 	removeShareSupport,
@@ -43,6 +44,77 @@ describe('coordinate formatting integration', () => {
 		expect(northing).toMatch(/^N\u00A0\d{7}$/u);
 		expect(easting).toMatch(/^E\u00A0\u00A0\d{6}$/u);
 		expect(northing?.length).toBe(easting?.length);
+	});
+
+	it('animates displayed coordinate changes independently and resets after an invalid reading', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		const projection = installProj4Mock(() => [670000, 6580000]);
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		await loadApplicationModule();
+
+		const northing = getRequiredElement('sweref-n', HTMLDivElement);
+		const easting = getRequiredElement('sweref-e', HTMLDivElement);
+		const northingReflow = jest.spyOn(northing, 'offsetWidth', 'get');
+		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+
+		emitPosition();
+		expect(northing.className).toBe('');
+		expect(easting.className).toBe('');
+
+		projection.transform.mockReturnValue([669998, 6580002]);
+		emitPosition();
+		expect(northing.classList.contains('coordinate-up')).toBe(true);
+		expect(easting.classList.contains('coordinate-down')).toBe(true);
+		expect(northingReflow).toHaveBeenCalledTimes(1);
+
+		emitPosition();
+		expect(northingReflow).toHaveBeenCalledTimes(1);
+		projection.transform.mockReturnValue([669999, 6580003]);
+		emitPosition();
+		expect(northing.classList.contains('coordinate-up')).toBe(true);
+		expect(northingReflow).toHaveBeenCalledTimes(2);
+		expect(easting.classList.contains('coordinate-up')).toBe(true);
+		expect(easting.classList.contains('coordinate-down')).toBe(false);
+
+		projection.transform.mockReturnValue([670000, 6580002]);
+		emitPosition();
+		expect(northing.classList.contains('coordinate-down')).toBe(true);
+		expect(northing.classList.contains('coordinate-up')).toBe(false);
+
+		projection.transform.mockReturnValue([Number.NaN, Number.NaN]);
+		emitPosition();
+		expect(northing.className).toBe('');
+		expect(easting.className).toBe('');
+		projection.transform.mockReturnValue([670000, 6580000]);
+		emitPosition();
+		expect(northing.className).toBe('');
+		expect(easting.className).toBe('');
+	});
+
+	it('compares rounded values when entering and updating an averaging session', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		const projection = installProj4Mock(() => [670000, 6580000]);
+		await loadApplicationModule();
+
+		const northing = getRequiredElement('sweref-n', HTMLDivElement);
+		const reflow = jest.spyOn(northing, 'offsetWidth', 'get');
+		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		emitPosition();
+		projection.transform.mockReturnValue([670000, 6580000.001]);
+		emitPosition();
+		expect(reflow).not.toHaveBeenCalled();
+
+		getRequiredElement('avg-btn', HTMLButtonElement).click();
+		const displayedBefore = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
+		projection.transform.mockReturnValue([670000, 6580001]);
+		emitPosition();
+		const displayedAfter = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
+		expect(displayedAfter).toBeGreaterThan(displayedBefore);
+		expect(northing.classList.contains('coordinate-up')).toBe(true);
 	});
 
 	it('shows safe placeholders for invalid accuracy, speed, and timestamps', async () => {

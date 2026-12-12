@@ -115,6 +115,26 @@ pre {
 	font-size: 1.5rem;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	.coordinate-up {
+		animation: coordinate-up 0.45s ease-out;
+	}
+
+	.coordinate-down {
+		animation: coordinate-down 0.45s ease-out;
+	}
+
+	@keyframes coordinate-up {
+		from { transform: translateY(0.3em); opacity: 0.5; }
+		to { transform: translateY(0); opacity: 1; }
+	}
+
+	@keyframes coordinate-down {
+		from { transform: translateY(-0.3em); opacity: 0.5; }
+		to { transform: translateY(0); opacity: 1; }
+	}
+}
+
 .posmeta {
 	font-size: 1.1rem;
 }

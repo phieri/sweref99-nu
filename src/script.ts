@@ -243,6 +243,19 @@ function setElementText(element: HTMLElement | null, text: string): void {
 	}
 }
 
+function updateProjectedCoordinate(element: HTMLElement | null, text: string, previous: number | null, value: number): void {
+	if (!element) return;
+
+	if (previous !== null && previous !== value) {
+		element.classList.remove('coordinate-up', 'coordinate-down');
+		void element.offsetWidth;
+		element.classList.add(value > previous ? 'coordinate-up' : 'coordinate-down');
+	}
+	if (element.textContent !== text) {
+		element.textContent = text;
+	}
+}
+
 function formatValueWithUnit(value: number | string, unit: SpeedUnit): string {
 	return `${value}${NON_BREAKING_SPACE}${unit}`;
 }
@@ -984,6 +997,7 @@ function handleNotificationBackdropClick(event: MouseEvent): void {
 class UIHelper {
 	private elements: AppElementMap;
 	private currentSpeedUnit: SpeedUnit;
+	private previousProjectedCoordinates: SwerefCoordinates | null = null;
 
 	constructor(elements: Partial<AppElementMap> = {}) {
 		this.elements = {
@@ -1072,11 +1086,22 @@ class UIHelper {
 
 		if (!Number.isFinite(sweref.northing) || !Number.isFinite(sweref.easting)) {
 			console.warn("SWEREF 99 coordinates unavailable for position:", { lat, lon });
+			this.previousProjectedCoordinates = null;
+			swerefn?.classList.remove('coordinate-up', 'coordinate-down');
+			swerefe?.classList.remove('coordinate-up', 'coordinate-down');
 			setElementText(swerefn, UI_TEXT.NOT_AVAILABLE);
 			setElementText(swerefe, UI_TEXT.NOT_AVAILABLE);
 		} else {
-			setElementText(swerefn, formatProjectedCoordinate('N', sweref.northing, 1, projectedFractionDigits));
-			setElementText(swerefe, formatProjectedCoordinate('E', sweref.easting, 2, projectedFractionDigits));
+			const displayedValue = (value: number): number => projectedFractionDigits > 0
+				? Number(value.toFixed(projectedFractionDigits))
+				: Math.round(value);
+			const displayed = {
+				northing: displayedValue(sweref.northing),
+				easting: displayedValue(sweref.easting)
+			};
+			updateProjectedCoordinate(swerefn, formatProjectedCoordinate('N', sweref.northing, 1, projectedFractionDigits), this.previousProjectedCoordinates?.northing ?? null, displayed.northing);
+			updateProjectedCoordinate(swerefe, formatProjectedCoordinate('E', sweref.easting, 2, projectedFractionDigits), this.previousProjectedCoordinates?.easting ?? null, displayed.easting);
+			this.previousProjectedCoordinates = displayed;
 		}
 
 		setElementText(wgs84n, isValidLatitude(lat) ? formatWgs84Coordinate('N', lat) : UI_TEXT.NOT_AVAILABLE);
