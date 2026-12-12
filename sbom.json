@@ -99,9 +99,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "babel-core-8.1.5",
+      "bom-ref": "babel-core-8.1.7",
       "name": "@babel/core",
-      "version": "8.1.5",
+      "version": "8.1.7",
       "description": "Babel compiler core",
       "scope": "optional",
       "licenses": [
@@ -251,7 +251,7 @@
       "dependsOn": [
         "proj4js-2.23.0",
         "typescript-7.0.2",
-        "babel-core-8.1.5",
+        "babel-core-8.1.7",
         "babel-preset-env-8.1.5",
         "babel-preset-typescript-8.1.5",
         "types-jest-30.0.0",

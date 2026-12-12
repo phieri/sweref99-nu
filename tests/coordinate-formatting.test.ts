@@ -45,6 +45,26 @@ describe('coordinate formatting integration', () => {
 		expect(northing?.length).toBe(easting?.length);
 	});
 
+	it('shows safe placeholders for invalid accuracy, speed, and timestamps', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		installProj4();
+		await loadApplicationModule();
+
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({
+			latitude: 59.33,
+			longitude: 18.07,
+			accuracy: Number.NaN,
+			speed: Number.POSITIVE_INFINITY,
+			timestamp: Number.NaN
+		}));
+
+		expect(getRequiredElement('uncert', HTMLDivElement).textContent).toBe('Ej\u00A0tillgängligt');
+		expect(getRequiredElement('speed', HTMLButtonElement).textContent).toBe('?\u00A0m/s');
+		expect(getRequiredElement('timestamp', HTMLDivElement).textContent).toBe('--:--:--');
+	});
+
 	it('normalizes the extra easting spacing when sharing averaged coordinates', async () => {
 		// Arrange
 		renderApplicationShell();

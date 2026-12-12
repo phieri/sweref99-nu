@@ -2,7 +2,7 @@
 // TYPE DEFINITIONS AND INTERFACES
 // ============================================================================
 
-declare const proj4: any;
+declare const proj4: typeof import('proj4');
 
 /**
  * Represents coordinates in the SWEREF 99 TM coordinate system
@@ -603,6 +603,7 @@ export class ScreenWakeLockManager {
 				this.sentinel = sentinel;
 			}
 		} catch (error) {
+			this.cancelPending = false;
 			console.warn('Kunde inte hålla skärmen tänd:', error);
 		} finally {
 			this.inFlight = false;
@@ -999,8 +1000,12 @@ class UIHelper {
 		const { uncert } = this.elements;
 		if (!uncert) return;
 
-		setElementText(uncert, `±${Math.round(accuracy)}${NON_BREAKING_SPACE}m`);
-		if (accuracy > threshold) {
+		const hasValidAccuracy = Number.isFinite(accuracy) && accuracy >= 0;
+		setElementText(
+			uncert,
+			hasValidAccuracy ? `±${Math.round(accuracy)}${NON_BREAKING_SPACE}m` : UI_TEXT.NOT_AVAILABLE
+		);
+		if (hasValidAccuracy && accuracy > threshold) {
 			uncert.classList.add("outofrange");
 		} else {
 			uncert.classList.remove("outofrange");
@@ -1014,7 +1019,7 @@ class UIHelper {
 		const { speed: speedEl } = this.elements;
 		if (!speedEl) return;
 
-		if (speed !== null) {
+		if (speed !== null && Number.isFinite(speed) && speed >= 0) {
 			const convertedSpeed = convertSpeed(speed, this.currentSpeedUnit);
 			const speedValue = Math.round(convertedSpeed);
 			setElementText(speedEl, formatValueWithUnit(speedValue, this.currentSpeedUnit));
@@ -1053,7 +1058,10 @@ class UIHelper {
 		if (!timestampEl) return;
 
 		const date = new Date(timestamp);
-		setElementText(timestampEl, timeFormatter.format(date));
+		setElementText(
+			timestampEl,
+			Number.isFinite(date.getTime()) ? timeFormatter.format(date) : '--:--:--'
+		);
 	}
 
 	/**
@@ -1293,26 +1301,32 @@ function startSpinnerTimeout(): void {
 	}, SPINNER_DELAY_MS);
 }
 
-function startGeolocationWatch(onError: PositionErrorCallback): void {
+function startGeolocationWatch(onError: () => void): void {
 	if (watchID !== null || !hasNavigator() || !('geolocation' in navigator)) {
 		return;
 	}
 
 	const generation = ++watchGeneration;
 	reportedTransformationFailure = false;
-	watchID = navigator.geolocation.watchPosition(
-		(position) => {
-			if (generation === watchGeneration) {
-				handlePositionSuccess(position);
-			}
-		},
-		(error) => {
-			if (generation === watchGeneration) {
-				onError(error);
-			}
-		},
-		GEOLOCATION_OPTIONS
-	);
+	try {
+		watchID = navigator.geolocation.watchPosition(
+			(position) => {
+				if (generation === watchGeneration) {
+					handlePositionSuccess(position);
+				}
+			},
+			() => {
+				if (generation === watchGeneration) {
+					onError();
+				}
+			},
+			GEOLOCATION_OPTIONS
+		);
+	} catch (error) {
+		console.warn('Kunde inte starta positioneringen:', error);
+		onError();
+		return;
+	}
 	uiHelper.setButtonState('active');
 	startSpinnerTimeout();
 }
@@ -1327,6 +1341,8 @@ function stopGeolocationWatch(): void {
 			if (hasNavigator() && 'geolocation' in navigator) {
 				navigator.geolocation.clearWatch(watchID);
 			}
+		} catch (error) {
+			console.warn('Kunde inte avsluta positioneringen:', error);
 		} finally {
 			watchID = null;
 		}
@@ -1426,14 +1442,19 @@ function posInit(event: Event): void {
 			return;
 		}
 		// Test geolocation with a quick position request before starting watch
-		navigator.geolocation.getCurrentPosition(
-			() => {
-				// Geolocation is available, proceed with watch
-				startGeolocationWatch(handlePositionRestoreError);
-			},
-			handlePositionRestoreError,
-			GEOLOCATION_TEST_OPTIONS
-		);
+		try {
+			navigator.geolocation.getCurrentPosition(
+				() => {
+					// Geolocation is available, proceed with watch
+					startGeolocationWatch(handlePositionRestoreError);
+				},
+				handlePositionRestoreError,
+				GEOLOCATION_TEST_OPTIONS
+			);
+		} catch (error) {
+			console.warn('Kunde inte återställa positioneringen:', error);
+			handlePositionRestoreError();
+		}
 	} else {
 		// Regular positioning start
 		startGeolocationWatch(handlePositionError);
