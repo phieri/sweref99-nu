@@ -55,42 +55,42 @@ describe('coordinate formatting integration', () => {
 
 		const northing = getRequiredElement('sweref-n', HTMLDivElement);
 		const easting = getRequiredElement('sweref-e', HTMLDivElement);
-		const northingReflow = jest.spyOn(northing, 'offsetWidth', 'get');
 		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		getRequiredElement('pos-btn', HTMLButtonElement).click();
 
 		emitPosition();
-		expect(northing.className).toBe('');
-		expect(easting.className).toBe('');
+		expect(northing.querySelector('span')).toBeNull();
+		expect(easting.querySelector('span')).toBeNull();
 
 		projection.transform.mockReturnValue([669998, 6580002]);
 		emitPosition();
-		expect(northing.classList.contains('coordinate-up')).toBe(true);
-		expect(easting.classList.contains('coordinate-down')).toBe(true);
-		expect(northingReflow).toHaveBeenCalledTimes(1);
+		expect(northing.textContent).toBe('N\u00A06580003');
+		expect(northing.querySelector('.coordinate-up')?.textContent).toBe('3');
+		expect(easting.textContent).toBe('E\u00A0\u00A0669998');
+		expect(easting.querySelector('.coordinate-down')?.textContent).toBe('69998');
 
+		const unchangedAnimation = northing.querySelector('.coordinate-up');
 		emitPosition();
-		expect(northingReflow).toHaveBeenCalledTimes(1);
-		projection.transform.mockReturnValue([669999, 6580003]);
+		expect(northing.querySelector('.coordinate-up')).toBe(unchangedAnimation);
+		projection.transform.mockReturnValue([669999, 6590004]);
 		emitPosition();
-		expect(northing.classList.contains('coordinate-up')).toBe(true);
-		expect(northingReflow).toHaveBeenCalledTimes(2);
-		expect(easting.classList.contains('coordinate-up')).toBe(true);
-		expect(easting.classList.contains('coordinate-down')).toBe(false);
+		expect(Array.from(northing.querySelectorAll('.coordinate-up'), span => span.textContent)).toEqual(['9', '5']);
+		expect(easting.querySelector('.coordinate-up')?.textContent).toBe('9');
+		expect(easting.querySelector('.coordinate-down')).toBeNull();
 
 		projection.transform.mockReturnValue([670000, 6580002]);
 		emitPosition();
-		expect(northing.classList.contains('coordinate-down')).toBe(true);
-		expect(northing.classList.contains('coordinate-up')).toBe(false);
+		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['8', '3']);
+		expect(northing.querySelector('.coordinate-up')).toBeNull();
 
 		projection.transform.mockReturnValue([Number.NaN, Number.NaN]);
 		emitPosition();
-		expect(northing.className).toBe('');
-		expect(easting.className).toBe('');
+		expect(northing.querySelector('span')).toBeNull();
+		expect(easting.querySelector('span')).toBeNull();
 		projection.transform.mockReturnValue([670000, 6580000]);
 		emitPosition();
-		expect(northing.className).toBe('');
-		expect(easting.className).toBe('');
+		expect(northing.querySelector('span')).toBeNull();
+		expect(easting.querySelector('span')).toBeNull();
 	});
 
 	it('compares rounded values when entering and updating an averaging session', async () => {
@@ -100,21 +100,21 @@ describe('coordinate formatting integration', () => {
 		await loadApplicationModule();
 
 		const northing = getRequiredElement('sweref-n', HTMLDivElement);
-		const reflow = jest.spyOn(northing, 'offsetWidth', 'get');
 		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		getRequiredElement('pos-btn', HTMLButtonElement).click();
 		emitPosition();
 		projection.transform.mockReturnValue([670000, 6580000.001]);
 		emitPosition();
-		expect(reflow).not.toHaveBeenCalled();
+		expect(northing.querySelector('span')).toBeNull();
 
 		getRequiredElement('avg-btn', HTMLButtonElement).click();
+		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['0', '85']);
 		const displayedBefore = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		projection.transform.mockReturnValue([670000, 6580001]);
 		emitPosition();
 		const displayedAfter = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		expect(displayedAfter).toBeGreaterThan(displayedBefore);
-		expect(northing.classList.contains('coordinate-up')).toBe(true);
+		expect(northing.querySelector('.coordinate-up')).not.toBeNull();
 	});
 
 	it('shows safe placeholders for invalid accuracy, speed, and timestamps', async () => {

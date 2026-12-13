@@ -122,6 +122,11 @@ pre {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	.coordinate-up,
+	.coordinate-down {
+		display: inline-block;
+	}
+
 	.coordinate-up {
 		animation: coordinate-up 0.45s ease-out;
 	}
