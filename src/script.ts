@@ -261,14 +261,49 @@ function setAveragingButtonIcon(button: HTMLElement | null, isActive: boolean): 
 function updateProjectedCoordinate(element: HTMLElement | null, text: string, previous: number | null, value: number): void {
 	if (!element) return;
 
-	if (previous !== null && previous !== value) {
-		element.classList.remove('coordinate-up', 'coordinate-down');
-		void element.offsetWidth;
-		element.classList.add(value > previous ? 'coordinate-up' : 'coordinate-down');
-	}
-	if (element.textContent !== text) {
+	const oldText = element.textContent ?? '';
+	if (oldText === text) return;
+
+	const oldNumber = oldText.match(/-?\d+(?:,\d+)?/u)?.[0];
+	const newMatch = text.match(/-?\d+(?:,\d+)?/u);
+	if (previous === null || previous === value || !oldNumber || !newMatch || newMatch.index === undefined) {
 		element.textContent = text;
+		return;
 	}
+
+	const [oldInteger, oldFraction = ''] = oldNumber.replace('-', '').split(',');
+	const [newInteger, newFraction = ''] = newMatch[0].replace('-', '').split(',');
+	const numberStart = newMatch.index;
+	const integerStart = numberStart + (newMatch[0].startsWith('-') ? 1 : 0);
+	const fractionStart = integerStart + newInteger.length + 1;
+	const changed = (index: number): boolean => {
+		if (index >= integerStart && index < integerStart + newInteger.length) {
+			const digitFromRight = integerStart + newInteger.length - index;
+			return text[index] !== oldInteger[oldInteger.length - digitFromRight];
+		}
+		if (index >= fractionStart && index < fractionStart + newFraction.length) {
+			return text[index] !== oldFraction[index - fractionStart];
+		}
+		return false;
+	};
+
+	const fragment = document.createDocumentFragment();
+	for (let start = 0; start < text.length;) {
+		const animate = changed(start);
+		let end = start + 1;
+		while (end < text.length && changed(end) === animate) end++;
+		const part = text.slice(start, end);
+		if (animate) {
+			const span = document.createElement('span');
+			span.className = value > previous ? 'coordinate-up' : 'coordinate-down';
+			span.textContent = part;
+			fragment.appendChild(span);
+		} else {
+			fragment.appendChild(document.createTextNode(part));
+		}
+		start = end;
+	}
+	element.replaceChildren(fragment);
 }
 
 function formatValueWithUnit(value: number | string, unit: SpeedUnit): string {
@@ -1134,8 +1169,6 @@ class UIHelper {
 		if (!Number.isFinite(sweref.northing) || !Number.isFinite(sweref.easting)) {
 			console.warn("SWEREF 99 coordinates unavailable for position:", { lat, lon });
 			this.previousProjectedCoordinates = null;
-			swerefn?.classList.remove('coordinate-up', 'coordinate-down');
-			swerefe?.classList.remove('coordinate-up', 'coordinate-down');
 			setElementText(swerefn, UI_TEXT.NOT_AVAILABLE);
 			setElementText(swerefe, UI_TEXT.NOT_AVAILABLE);
 		} else {
