@@ -5,6 +5,8 @@ import {
 	loadApplicationModule,
 	renderApplicationShell
 } from './test-helpers';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 type MockServiceWorker = EventTarget & {
 	state: ServiceWorkerState;
@@ -68,6 +70,122 @@ describe('service worker update flow', () => {
 		Object.defineProperty(window.navigator, 'serviceWorker', {
 			configurable: true,
 			value: undefined
+		});
+	});
+
+	describe('service worker cache contract', () => {
+		it('serves the refreshed root response offline after an online navigation', async () => {
+			const source = readFileSync('_site/sw.js', 'utf8');
+			const listeners: Record<string, (event: any) => void> = {};
+			const entries = new Map<string, FakeResponse>();
+
+			class FakeHeaders {
+				private readonly values: Record<string, string>;
+				constructor(values: Record<string, string> = {}) {
+					this.values = values;
+				}
+				get(name: string): string | null {
+					return this.values[name.toLowerCase()] ?? null;
+				}
+			}
+
+			class FakeResponse {
+				readonly ok: boolean;
+				readonly status: number;
+				readonly statusText: string;
+				readonly headers: FakeHeaders;
+				private readonly body: string;
+
+				constructor(body: string = '', init: { status?: number; statusText?: string; headers?: Record<string, string> } = {}) {
+					this.body = body;
+					this.status = init.status ?? 200;
+					this.statusText = init.statusText ?? '';
+					this.ok = this.status >= 200 && this.status < 300;
+					this.headers = new FakeHeaders(init.headers);
+				}
+
+				clone(): FakeResponse {
+					return new FakeResponse(this.body, {
+						status: this.status,
+						statusText: this.statusText,
+						headers: Object.create(null)
+					});
+				}
+
+				async text(): Promise<string> {
+					return this.body;
+				}
+			}
+
+			const cache = {
+				async put(key: string, response: FakeResponse) {
+					entries.set(String(key), response.clone());
+				},
+				async addAll() {},
+				async match(key: string) {
+					return entries.get(String(key));
+				}
+			};
+			const cachesMock = {
+				open: jest.fn(async () => cache),
+				match: jest.fn(async (key: string) => entries.get(String(key))),
+				keys: jest.fn(async () => ['sweref99-52']),
+				delete: jest.fn(async () => true)
+			};
+			let networkResponse: FakeResponse | (() => Promise<FakeResponse>) = new FakeResponse('new root', { status: 200 });
+
+			const mockSelf = {
+				location: { origin: 'https://sweref99.nu' },
+				clients: {
+					matchAll: jest.fn(async () => []),
+					claim: jest.fn(async () => undefined)
+				},
+				addEventListener: (name: string, listener: (event: any) => void) => {
+					listeners[name] = listener;
+				},
+				skipWaiting: jest.fn(async () => undefined)
+			};
+
+			vm.runInNewContext(source, {
+				self: mockSelf,
+				caches: cachesMock,
+				fetch: jest.fn(async () => typeof networkResponse === 'function'
+					? networkResponse()
+					: networkResponse),
+				Response: FakeResponse,
+				Headers: FakeHeaders,
+				Request: class {},
+				URL,
+				console
+			});
+
+			const rootRequest = {
+				method: 'GET',
+				mode: 'navigate',
+				url: 'https://sweref99.nu/',
+				headers: new FakeHeaders({ accept: 'text/html' })
+			};
+
+			let onlineResult!: Promise<FakeResponse>;
+			listeners.fetch({
+				request: rootRequest,
+				respondWith(promise: Promise<FakeResponse>) {
+					onlineResult = promise;
+				}
+			});
+			const onlineResponse = await onlineResult;
+			expect(await onlineResponse.text()).toBe('new root');
+
+			networkResponse = () => Promise.reject(new Error('offline'));
+			let offlineResult!: Promise<FakeResponse>;
+			listeners.fetch({
+				request: rootRequest,
+				respondWith(promise: Promise<FakeResponse>) {
+					offlineResult = promise;
+				}
+			});
+			const offlineResponse = await offlineResult;
+			expect(await offlineResponse.text()).toBe('new root');
 		});
 	});
 
