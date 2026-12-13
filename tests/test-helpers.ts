@@ -197,10 +197,19 @@ export function renderApplicationShell(options: {
 		<div id="sweref-e"></div>
 		<div id="wgs84-n"></div>
 		<div id="wgs84-e"></div>
-		<button id="pos-btn" type="button" disabled>Positionera</button>
-		<button id="avg-btn" type="button" disabled>Starta medel</button>
-		<button id="share-btn" type="button" disabled>Dela</button>
-		<button id="stop-btn" type="button" disabled>Stoppa</button>
+		<button id="pos-btn" type="button" disabled aria-label="Starta positionering">
+			<svg class="control-icon"><path d="M8 5v14l11-7z"/></svg>
+		</button>
+		<button id="avg-btn" type="button" disabled aria-label="Starta medelvärde">
+			<svg class="avg-play-icon"></svg>
+			<svg class="avg-pause-icon" hidden></svg>
+		</button>
+		<button id="share-btn" type="button" disabled aria-label="Dela position">
+			<svg class="control-icon"></svg>
+		</button>
+		<button id="stop-btn" type="button" disabled aria-label="Stoppa positionering">
+			<svg class="control-icon"></svg>
+		</button>
 		<dialog id="notification-dialog">
 			<div id="notification-header" hidden>
 				<span id="notification-title"></span>

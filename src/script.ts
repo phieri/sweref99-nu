@@ -143,8 +143,8 @@ const UI_TEXT = {
 	NOT_AVAILABLE: 'Ej\u00A0tillgängligt',
 	WARNING_NOT_IN_SWEDEN: "Varning: SWEREF 99 är bara användbart i Sverige.",
 	WARNING_NOT_IN_SWEDEN_TITLE: "Position utanför Sverige",
-	AVERAGING_BUTTON_START: 'Starta medel',
-	AVERAGING_BUTTON_STOP: 'Stoppa medel',
+	AVERAGING_BUTTON_START: 'Starta medelvärde',
+	AVERAGING_BUTTON_STOP: 'Stoppa medelvärde',
 	AVERAGING_SESSION_UNAVAILABLE: 'Starta positioneringen och invänta en giltig SWEREF 99-position innan du startar medelvärdet.',
 	AVERAGING_SESSION_UNAVAILABLE_TITLE: 'Medelvärde ej tillgängligt',
 	AVERAGING_SESSION_STARTED: 'Medelvärdet har startat. Låt enheten ligga stilla så länge du vill samla fler mätpunkter.',
@@ -241,6 +241,21 @@ function setElementText(element: HTMLElement | null, text: string): void {
 	if (element) {
 		element.textContent = text;
 	}
+}
+
+function setAveragingButtonIcon(button: HTMLElement | null, isActive: boolean): void {
+	if (!button) {
+		return;
+	}
+
+	const playIcon = button.querySelector<SVGElement>('.avg-play-icon');
+	const pauseIcon = button.querySelector<SVGElement>('.avg-pause-icon');
+	const label = isActive ? UI_TEXT.AVERAGING_BUTTON_STOP : UI_TEXT.AVERAGING_BUTTON_START;
+
+	playIcon?.toggleAttribute('hidden', isActive);
+	pauseIcon?.toggleAttribute('hidden', !isActive);
+	button.setAttribute('aria-label', label);
+	button.setAttribute('title', label);
 }
 
 function updateProjectedCoordinate(element: HTMLElement | null, text: string, previous: number | null, value: number): void {
@@ -1183,7 +1198,7 @@ class UIHelper {
 			} else {
 				avgbtn?.setAttribute("disabled", "disabled");
 			}
-			setElementText(avgbtn, isAveragingActive ? UI_TEXT.AVERAGING_BUTTON_STOP : UI_TEXT.AVERAGING_BUTTON_START);
+			setAveragingButtonIcon(avgbtn, isAveragingActive);
 			if (canShare && hasPosition) {
 				sharebtn?.removeAttribute("disabled");
 			} else {
@@ -1193,7 +1208,7 @@ class UIHelper {
 			stopbtn?.setAttribute("disabled", "disabled");
 			posbtn?.removeAttribute("disabled");
 			avgbtn?.setAttribute("disabled", "disabled");
-			setElementText(avgbtn, UI_TEXT.AVERAGING_BUTTON_START);
+			setAveragingButtonIcon(avgbtn, false);
 			// Keep share button enabled if we have received a position
 			if (canShare && hasPosition) {
 				sharebtn?.removeAttribute("disabled");
