@@ -287,22 +287,24 @@ function updateProjectedCoordinate(element: HTMLElement | null, text: string, pr
 		return false;
 	};
 
-	const fragment = document.createDocumentFragment();
-	for (let start = 0; start < text.length;) {
-		const animate = changed(start);
-		let end = start + 1;
-		while (end < text.length && changed(end) === animate) end++;
-		const part = text.slice(start, end);
-		if (animate) {
-			const span = document.createElement('span');
-			span.className = value > previous ? 'coordinate-up' : 'coordinate-down';
-			span.textContent = part;
-			fragment.appendChild(span);
-		} else {
-			fragment.appendChild(document.createTextNode(part));
-		}
-		start = end;
+	let first = -1;
+	let last = -1;
+	for (let index = 0; index < text.length; index++) {
+		if (!changed(index)) continue;
+		if (first < 0) first = index;
+		last = index;
 	}
+	if (first < 0) {
+		element.textContent = text;
+		return;
+	}
+
+	// Hela gruppen från första till sista ändrade siffran animeras åt samma håll
+	const span = document.createElement('span');
+	span.className = value > previous ? 'coordinate-up' : 'coordinate-down';
+	span.textContent = text.slice(first, last + 1);
+	const fragment = document.createDocumentFragment();
+	fragment.append(text.slice(0, first), span, text.slice(last + 1));
 	element.replaceChildren(fragment);
 }
 

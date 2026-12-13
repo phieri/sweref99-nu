@@ -74,13 +74,13 @@ describe('coordinate formatting integration', () => {
 		expect(northing.querySelector('.coordinate-up')).toBe(unchangedAnimation);
 		projection.transform.mockReturnValue([669999, 6590004]);
 		emitPosition();
-		expect(Array.from(northing.querySelectorAll('.coordinate-up'), span => span.textContent)).toEqual(['9', '5']);
+		expect(Array.from(northing.querySelectorAll('.coordinate-up'), span => span.textContent)).toEqual(['90005']);
 		expect(easting.querySelector('.coordinate-up')?.textContent).toBe('9');
 		expect(easting.querySelector('.coordinate-down')).toBeNull();
 
 		projection.transform.mockReturnValue([670000, 6580002]);
 		emitPosition();
-		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['8', '3']);
+		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['80003']);
 		expect(northing.querySelector('.coordinate-up')).toBeNull();
 
 		projection.transform.mockReturnValue([Number.NaN, Number.NaN]);
@@ -108,13 +108,22 @@ describe('coordinate formatting integration', () => {
 		expect(northing.querySelector('span')).toBeNull();
 
 		getRequiredElement('avg-btn', HTMLButtonElement).click();
-		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['0', '85']);
+		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['0,85']);
 		const displayedBefore = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		projection.transform.mockReturnValue([670000, 6580001]);
 		emitPosition();
 		const displayedAfter = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		expect(displayedAfter).toBeGreaterThan(displayedBefore);
 		expect(northing.querySelector('.coordinate-up')).not.toBeNull();
+
+		projection.transform.mockReturnValue([670000, 6579990]);
+		emitPosition();
+		expect(northing.querySelector('.coordinate-down')).not.toBeNull();
+		expect(northing.querySelector('.coordinate-up')).toBeNull();
+		projection.transform.mockReturnValue([670000, 6580100]);
+		emitPosition();
+		expect(northing.querySelector('.coordinate-up')).not.toBeNull();
+		expect(northing.querySelector('.coordinate-down')).toBeNull();
 	});
 
 	it('shows safe placeholders for invalid accuracy, speed, and timestamps', async () => {
