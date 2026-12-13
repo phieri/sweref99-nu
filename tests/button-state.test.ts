@@ -41,7 +41,7 @@ describe('button state integration', () => {
 		expect(avgButton.disabled).toBe(true);
 		expect(stopButton.disabled).toBe(true);
 		expect(shareButton.disabled).toBe(false);
-		expect(avgButton.textContent).toBe('Starta medel');
+		expect(avgButton.getAttribute('aria-label')).toBe('Starta medelvärde');
 	});
 
 	it('disables sharing when the browser does not support the share API', async () => {
@@ -79,12 +79,12 @@ describe('button state integration', () => {
 		posButton.click();
 		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		avgButton.click();
-		expect(avgButton.textContent).toBe('Stoppa medel');
+		expect(avgButton.getAttribute('aria-label')).toBe('Stoppa medelvärde');
 
 		avgButton.click();
 
 		// Assert
-		expect(avgButton.textContent).toBe('Starta medel');
+		expect(avgButton.getAttribute('aria-label')).toBe('Starta medelvärde');
 		expect(avgButton.disabled).toBe(false);
 	});
 
