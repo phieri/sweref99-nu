@@ -1,7 +1,7 @@
 // Service Worker för SWEREF 99 TM PWA
 // Hanterar offline-caching av alla nödvändiga resurser
 
-const CACHE_VERSION = '51';
+const CACHE_VERSION = '52';
 const CACHE_NAME = `sweref99-${CACHE_VERSION}`;
 const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
 
@@ -99,6 +99,28 @@ async function cacheResponse(request, response) {
 	return response;
 }
 
+async function cacheNavigationResponse(request, response) {
+	if (!response.ok) {
+		return response;
+	}
+
+	try {
+		const cache = await caches.open(CACHE_NAME);
+		const canonicalUrl = getCanonicalNavigationUrl(request);
+		await cache.put(canonicalUrl.href, response.clone());
+	} catch (error) {
+		console.warn('ServiceWorker: Kunde inte cacha navigation:', error);
+	}
+
+	return response;
+}
+
+function getCanonicalNavigationUrl(request) {
+	const url = new URL(request.url);
+	const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+	return new URL(pathname, self.location.origin);
+}
+
 async function handleRequest(request) {
 	const cachedResponse = await caches.match(request);
 	if (cachedResponse) {
@@ -174,14 +196,15 @@ self.addEventListener('fetch', (event) => {
 			try {
 				const networkResponse = await fetch(event.request);
 				if (networkResponse.ok) {
-					return networkResponse;
+					return cacheNavigationResponse(event.request, networkResponse);
 				}
 				console.warn('ServiceWorker: Navigation svarade med felstatus, använder fallback:', networkResponse.status);
 			} catch (error) {
 				console.warn('ServiceWorker: Navigation nätverk misslyckades, använder cache:', error);
 			}
 
-			const cachedResponse = await caches.match(event.request, { ignoreSearch: true });
+			const canonicalUrl = getCanonicalNavigationUrl(event.request);
+			const cachedResponse = await caches.match(canonicalUrl.href, { ignoreSearch: true });
 			if (cachedResponse) {
 				return cachedResponse;
 			}

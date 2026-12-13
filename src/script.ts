@@ -273,6 +273,21 @@ function formatWgs84Coordinate(prefix: 'N' | 'E', value: number): string {
 	return `${prefix}${NON_BREAKING_SPACE}${value.toString().replace(DECIMAL_SEPARATOR_PATTERN, ",")}°`;
 }
 
+function parseStoredInteger(key: string, fallback: number = 0): number {
+	const value = getStoredItem(key);
+	if (value === null || value.trim() === '') {
+		return fallback;
+	}
+
+	const parsed = Number(value);
+	return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+function parseStoredTimestamp(key: string): number {
+	const value = parseStoredInteger(key);
+	return value > 0 ? value : 0;
+}
+
 function formatDuration(durationMs: number): string {
 	const totalSeconds = Math.max(0, Math.round(durationMs / 1000));
 	if (totalSeconds < 60) {
@@ -379,18 +394,18 @@ function initializeInstallPrompt(): void {
 		return;
 	}
 
-	const visits = (parseInt(getStoredItem(INSTALL_VISITS_KEY) ?? '0', 10) || 0) + 1;
+	const visits = parseStoredInteger(INSTALL_VISITS_KEY) + 1;
 	setStoredItem(INSTALL_VISITS_KEY, String(visits));
 
 	let deferredPrompt: BeforeInstallPromptEvent | null = null;
 	let timerId: ReturnType<typeof setTimeout> | null = null;
 
 	const isSnoozed = (): boolean => {
-		const dismissals = parseInt(getStoredItem(INSTALL_DISMISSALS_KEY) ?? '0', 10) || 0;
+		const dismissals = parseStoredInteger(INSTALL_DISMISSALS_KEY);
 		if (dismissals >= INSTALL_MAX_DISMISSALS) {
 			return true;
 		}
-		const last = parseInt(getStoredItem(INSTALL_LAST_DISMISSED_KEY) ?? '0', 10) || 0;
+		const last = parseStoredTimestamp(INSTALL_LAST_DISMISSED_KEY);
 		if (dismissals === 0 || last === 0) {
 			return false;
 		}
@@ -428,7 +443,7 @@ function initializeInstallPrompt(): void {
 	};
 
 	dismissBtn.addEventListener('click', () => {
-		const dismissals = (parseInt(getStoredItem(INSTALL_DISMISSALS_KEY) ?? '0', 10) || 0) + 1;
+		const dismissals = parseStoredInteger(INSTALL_DISMISSALS_KEY) + 1;
 		setStoredItem(INSTALL_DISMISSALS_KEY, String(dismissals));
 		setStoredItem(INSTALL_LAST_DISMISSED_KEY, String(Date.now()));
 		hide();
@@ -445,7 +460,7 @@ function initializeInstallPrompt(): void {
 			await promptEvent.prompt();
 			const choice = await promptEvent.userChoice;
 			if (choice.outcome === 'dismissed') {
-				const dismissals = (parseInt(getStoredItem(INSTALL_DISMISSALS_KEY) ?? '0', 10) || 0) + 1;
+				const dismissals = parseStoredInteger(INSTALL_DISMISSALS_KEY) + 1;
 				setStoredItem(INSTALL_DISMISSALS_KEY, String(dismissals));
 				setStoredItem(INSTALL_LAST_DISMISSED_KEY, String(Date.now()));
 			}
@@ -503,12 +518,22 @@ export class CoordinateAveragingSession {
 	}
 
 	start(initialSample: SwerefCoordinates, initialTimestamp: number): SwerefCoordinates {
-		this.active = true;
 		this.sampleCount = 0;
 		this.northingSum = 0;
 		this.eastingSum = 0;
 		this.firstSampleTimestamp = null;
 		this.latestSampleTimestamp = null;
+		this.active = true;
+
+		if (
+			!Number.isFinite(initialSample.northing) ||
+			!Number.isFinite(initialSample.easting) ||
+			!Number.isFinite(initialTimestamp)
+		) {
+			this.active = false;
+			return { northing: Number.NaN, easting: Number.NaN };
+		}
+
 		return this.addSample(initialSample, initialTimestamp) ?? initialSample;
 	}
 
@@ -529,7 +554,9 @@ export class CoordinateAveragingSession {
 		this.sampleCount += 1;
 		this.northingSum += sample.northing;
 		this.eastingSum += sample.easting;
-		this.latestSampleTimestamp = timestamp;
+		this.latestSampleTimestamp = this.latestSampleTimestamp === null
+			? timestamp
+			: Math.max(this.latestSampleTimestamp, timestamp);
 		return this.getAverage();
 	}
 
@@ -761,6 +788,11 @@ export function wgs84_to_sweref99tm(lat: number, lon: number): SwerefCoordinates
 		// Input: [longitude, latitude] in WGS84 (EPSG:4326)
 		// Output: [easting, northing] in SWEREF 99 TM (EPSG:3006)
 		const result = proj4(WGS84_PROJECTION, SWEREF99_PROJECTION, [lon, lat]);
+
+		if (!Array.isArray(result) || result.length < 2) {
+			console.warn(`Invalid coordinate transformation shape for lat=${lat}, lon=${lon}:`, result);
+			return { northing: Number.NaN, easting: Number.NaN };
+		}
 
 		let easting: number = result[0];
 		let northing: number = result[1];
@@ -1576,10 +1608,19 @@ function restoreDetailsState(): void {
 		}
 
 		const savedState = JSON.parse(savedStateJson) as Partial<DetailsState>;
+		if (!savedState || typeof savedState !== 'object' || Array.isArray(savedState)) {
+			console.warn('Failed to restore details state: invalid saved state');
+			return;
+		}
+
 		for (const [id, isOpen] of Object.entries(savedState)) {
+			if (id.length === 0 || typeof isOpen !== 'boolean') {
+				continue;
+			}
+
 			const element = document.getElementById(id);
 			if (element instanceof HTMLDetailsElement) {
-				element.open = Boolean(isOpen);
+				element.open = isOpen;
 			}
 		}
 	} catch (error) {
