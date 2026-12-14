@@ -22,6 +22,7 @@ PWA for showing current position in SWEREF 99 TM. Works offline after first visi
 - Build the browser bundle with `make script.js`
 - The browser bundle is compiled from `src/script.ts` into `_site/script.js` for local testing and deployment
 - For a working local site, serve `_site/` on localhost after adding `proj4.js` using the pinned download in `.github/workflows/ci.yml` and generating any missing icons with `make icons`; `make script.js` only compiles TypeScript. Geolocation and offline caching require localhost or HTTPS.
+- iPhone startup images are generated from `src/icon.svg` by `make icons` (requires `librsvg2-bin` and ImageMagick). The numbered splash PNGs are kept in the repository so they are available even when CI restores its older icon cache. After changing the SVG, regenerate and include these PNGs; when adding a screen size, update the Makefile, startup links, service-worker cache and splash asset test together.
 - The interface uses local CSS, system colors and native browser controls to follow the device's appearance.
 - The averaging button in the published UI starts a running mean over incoming SWEREF 99 samples, displays northing/easting with two decimals while active, and requests a screen wake lock when supported
 - The project intentionally keeps the build/test stack minimal (TypeScript + Babel + Jest) and pins the small set of transitive overrides needed to keep the test runner secure and compatible with the supported Node runtime.
@@ -31,3 +32,6 @@ PWA for showing current position in SWEREF 99 TM. Works offline after first visi
 - https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
 - https://github.com/proj4js/proj4js
 - https://epsg.io/3006 - SWEREF 99 TM official specification
+- [Apple: Configuring Web Applications](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html) - Home Screen startup images
+- [Apple: Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) - iPhone display pixel dimensions
+- [iOS splash-screen media queries](https://kakao.mobile/tools/splash-screen-generator/) - portrait device dimensions and orientation-specific images
