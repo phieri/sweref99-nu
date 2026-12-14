@@ -1,4 +1,8 @@
 SPLASH_BACKGROUND := \#006AA7
+SPLASH_SIZES := 320x568-2 360x780-3 375x667-2 375x812-3 390x844-3 \
+	393x852-3 402x874-3 414x896-2 414x896-3 420x912-3 \
+	428x926-3 430x932-3 440x956-3
+SPLASH_IMAGES := $(foreach size,$(SPLASH_SIZES),$(addprefix _site/images/splash-$(size)-,portrait.png landscape.png))
 
 script.js:
 	./node_modules/.bin/tsc
@@ -16,7 +20,8 @@ icons: \
 	_site/images/splash-iphone-se.png \
 	_site/images/splash-iphone-landscape.png \
 	_site/images/splash-iphone-landscape-pro.png \
-	_site/images/splash-iphone-landscape-pro-max.png
+	_site/images/splash-iphone-landscape-pro-max.png \
+	$(SPLASH_IMAGES)
 
 _site/favicon.ico: src/icon.svg
 	rsvg-convert -w 32 -h 32 src/icon.svg -o /tmp/icon-32.png
@@ -33,6 +38,17 @@ _site/icon-192.png: src/icon.svg
 
 _site/icon-512.png: src/icon.svg
 	rsvg-convert -w 512 -h 512 src/icon.svg -o _site/icon-512.png
+
+_site/images/splash-%.png: src/icon.svg Makefile
+	@mkdir -p _site/images
+	@set -e; \
+	set -- $(subst -, ,$(subst x, ,$*)); \
+	width=$$(($$1 * $$3)); height=$$(($$2 * $$3)); \
+	icon_size=$$(($$width * 62 / 100)); \
+	if [ "$$4" = landscape ]; then size=$${height}x$${width}; else size=$${width}x$${height}; fi; \
+	icon=$$(mktemp); trap 'rm -f "$$icon"' EXIT; \
+	rsvg-convert -w "$$icon_size" -h "$$icon_size" src/icon.svg -o "$$icon"; \
+	convert -size "$$size" xc:$(SPLASH_BACKGROUND) "$$icon" -gravity center -composite "$@"
 
 _site/images/splash-iphone.png: src/icon.svg
 	mkdir -p _site/images

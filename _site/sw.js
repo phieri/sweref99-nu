@@ -1,7 +1,7 @@
 // Service Worker för SWEREF 99 TM PWA
 // Hanterar offline-caching av alla nödvändiga resurser
 
-const CACHE_VERSION = '56';
+const CACHE_VERSION = '57';
 const CACHE_NAME = `sweref99-${CACHE_VERSION}`;
 const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
 
@@ -18,14 +18,32 @@ const ASSETS_TO_CACHE = [
 	'/icon-192.png',
 	'/icon-512.png',
 	'/apple-touch-icon.png',
-	'/images/splash-iphone.png',
-	'/images/splash-iphone-pro.png',
-	'/images/splash-iphone-plus.png',
-	'/images/splash-iphone-pro-max.png',
-	'/images/splash-iphone-se.png',
-	'/images/splash-iphone-landscape.png',
-	'/images/splash-iphone-landscape-pro.png',
-	'/images/splash-iphone-landscape-pro-max.png'
+	'/images/splash-320x568-2-portrait.png',
+	'/images/splash-320x568-2-landscape.png',
+	'/images/splash-360x780-3-portrait.png',
+	'/images/splash-360x780-3-landscape.png',
+	'/images/splash-375x667-2-portrait.png',
+	'/images/splash-375x667-2-landscape.png',
+	'/images/splash-375x812-3-portrait.png',
+	'/images/splash-375x812-3-landscape.png',
+	'/images/splash-390x844-3-portrait.png',
+	'/images/splash-390x844-3-landscape.png',
+	'/images/splash-393x852-3-portrait.png',
+	'/images/splash-393x852-3-landscape.png',
+	'/images/splash-402x874-3-portrait.png',
+	'/images/splash-402x874-3-landscape.png',
+	'/images/splash-414x896-2-portrait.png',
+	'/images/splash-414x896-2-landscape.png',
+	'/images/splash-414x896-3-portrait.png',
+	'/images/splash-414x896-3-landscape.png',
+	'/images/splash-420x912-3-portrait.png',
+	'/images/splash-420x912-3-landscape.png',
+	'/images/splash-428x926-3-portrait.png',
+	'/images/splash-428x926-3-landscape.png',
+	'/images/splash-430x932-3-portrait.png',
+	'/images/splash-430x932-3-landscape.png',
+	'/images/splash-440x956-3-portrait.png',
+	'/images/splash-440x956-3-landscape.png'
 ];
 const PRECACHED_ASSET_PATHS = new Set(ASSETS_TO_CACHE);
 

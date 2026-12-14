@@ -18,6 +18,7 @@ The test suite validates critical functionality including:
 - **Details state persistence**: Saving and restoring expanded help sections
 - **Coordinate formatting**: UI alignment and share text formatting
 - **Speed units**: m/s, km/h, and mph conversion and cycling
+- **iPhone startup images**: media queries, PNG pixel dimensions, offline cache and build targets
 
 ## Running Tests
 
@@ -48,6 +49,7 @@ The coverage report will be generated in the `coverage/` directory.
 - `details-state.test.ts`: DOM-driven `<details>` state persistence via localStorage
 - `coordinate-formatting.test.ts`: DOM-driven coordinate display and share text formatting
 - `speed-units.test.ts`: DOM-driven speed unit restoration and cycling
+- `splash-assets.test.ts`: Startup-image links, generated dimensions, offline cache and build targets
 - `test-helpers.ts`: Shared typed mocks, DOM fixtures, and browser harnesses behaviour
 
 ### Core Coordinate Test Categories (`script.test.ts`)
