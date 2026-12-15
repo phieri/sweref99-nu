@@ -146,6 +146,30 @@ describe('coordinate formatting integration', () => {
 		expect(getRequiredElement('timestamp', HTMLDivElement).textContent).toBe('--:--:--');
 	});
 
+	it.each([
+		[4.6, ' ±5 m'],
+		[0, ' ±0 m'],
+		[Number.NaN, ''],
+		[-1, '']
+	])('shares a single position with accuracy %s as %s', async (accuracy, suffix) => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		const { share } = installShareSupport();
+		installProj4();
+		await loadApplicationModule();
+
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07, accuracy }));
+		getRequiredElement('stop-btn', HTMLButtonElement).click();
+		getRequiredElement('share-btn', HTMLButtonElement).click();
+		await flushMicrotasks();
+
+		expect(share).toHaveBeenCalledWith({
+			title: 'Position',
+			text: `N\u00A0${getRequiredElement('sweref-n', HTMLDivElement).textContent?.slice(2)} E ${getRequiredElement('sweref-e', HTMLDivElement).textContent?.slice(3)} (SWEREF 99 TM)${suffix}`
+		});
+	});
+
 	it('normalizes the extra easting spacing when sharing averaged coordinates', async () => {
 		// Arrange
 		renderApplicationShell();
@@ -173,5 +197,37 @@ describe('coordinate formatting integration', () => {
 				/^N\u00A0\d+,\d{2} E \d+,\d{2} \(SWEREF 99 TM\)$/u
 			)
 		});
+
+		getRequiredElement('stop-btn', HTMLButtonElement).click();
+		shareButton.click();
+		await flushMicrotasks();
+		expect(share).toHaveBeenLastCalledWith({
+			title: 'Position',
+			text: expect.stringMatching(/^N\u00A0\d+,\d{2} E \d+,\d{2} \(SWEREF 99 TM\)$/u)
+		});
+	});
+
+	it('restores single-position accuracy when leaving averaging or displaying a rejected sample', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		const { share } = installShareSupport();
+		installProj4();
+		await loadApplicationModule();
+
+		const avgButton = getRequiredElement('avg-btn', HTMLButtonElement);
+		const shareButton = getRequiredElement('share-btn', HTMLButtonElement);
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07, accuracy: 3 }));
+		avgButton.click();
+		avgButton.click();
+		shareButton.click();
+		await flushMicrotasks();
+		expect(share).toHaveBeenLastCalledWith({ title: 'Position', text: expect.stringMatching(/ ±3 m$/u) });
+
+		avgButton.click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.34, longitude: 18.08, accuracy: 7, timestamp: Number.NaN }));
+		shareButton.click();
+		await flushMicrotasks();
+		expect(share).toHaveBeenLastCalledWith({ title: 'Position', text: expect.stringMatching(/ ±7 m$/u) });
 	});
 });
