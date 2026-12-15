@@ -432,6 +432,17 @@ function isIosSafari(): boolean {
 	return isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 }
 
+function initializeShareIcon(): void {
+	const ua = navigator.userAgent;
+	const platform = /Android/i.test(ua) ? 'default'
+		: /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua) ? 'apple'
+		: /Windows/i.test(ua) ? 'windows'
+		: 'default';
+	document.querySelectorAll('#share-btn [data-share-icon]').forEach((icon) => {
+		icon.toggleAttribute('hidden', icon.getAttribute('data-share-icon') !== platform);
+	});
+}
+
 /**
  * Show a non-modal, dismissible hint to install the app. It appears only for
  * returning users (not on the first visit), after a delay, never when already
@@ -1887,6 +1898,7 @@ function initializeApplication(): void {
 	initializeEventListeners();
 	initializeDetailsStatePersistence();
 	initializeInstallPrompt();
+	initializeShareIcon();
 	uiHelper.updateSpeedDisplayUnit();
 }
 

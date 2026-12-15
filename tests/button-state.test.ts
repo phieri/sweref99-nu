@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
 	createMockPosition,
 	getRequiredElement,
@@ -16,6 +17,35 @@ describe('button state integration', () => {
 		window.localStorage.clear();
 		document.body.innerHTML = '';
 		removeShareSupport();
+	});
+
+	it.each([
+		['iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605.1', 'apple'],
+		['iPhone Chrome', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) CriOS/120.0 Safari/604.1', 'apple'],
+		['desktop-mode iPad', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Safari/605.1', 'apple'],
+		['Mac Chrome', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/120.0 Safari/537.36', 'apple'],
+		['Android', 'Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Safari/537.36', 'default'],
+		['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36', 'windows'],
+		['Linux', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0', 'default'],
+		['unknown', '', 'default']
+	])('shows the platform share icon on %s', async (_name, userAgent, expected) => {
+		renderApplicationShell();
+		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
+		const sourceButton = markup.getElementById('share-btn');
+		const shareButton = getRequiredElement('share-btn', HTMLButtonElement);
+		if (!sourceButton) {
+			throw new Error('Expected share button in site markup');
+		}
+		shareButton.innerHTML = sourceButton.innerHTML;
+		jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+
+		await loadApplicationModule();
+
+		const visibleIcons = shareButton.querySelectorAll('[data-share-icon]:not([hidden])');
+		expect(visibleIcons).toHaveLength(1);
+		expect(visibleIcons[0].getAttribute('data-share-icon')).toBe(expected);
+		expect(visibleIcons[0].getAttribute('aria-hidden')).toBe('true');
+		expect(shareButton.getAttribute('aria-label')).toBe('Dela position');
 	});
 
 	it('keeps the last captured position shareable after positioning stops', async () => {
