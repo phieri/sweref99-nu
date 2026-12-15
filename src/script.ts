@@ -1093,6 +1093,8 @@ class UIHelper {
 	private elements: AppElementMap;
 	private currentSpeedUnit: SpeedUnit;
 	private previousProjectedCoordinates: SwerefCoordinates | null = null;
+	private currentAccuracy: number | null = null;
+	private displayedCoordinatesAreAverage = false;
 
 	constructor(elements: Partial<AppElementMap> = {}) {
 		this.elements = {
@@ -1107,9 +1109,10 @@ class UIHelper {
 	 */
 	updateAccuracy(accuracy: number, threshold: number): void {
 		const { uncert } = this.elements;
+		const hasValidAccuracy = Number.isFinite(accuracy) && accuracy >= 0;
+		this.currentAccuracy = hasValidAccuracy ? accuracy : null;
 		if (!uncert) return;
 
-		const hasValidAccuracy = Number.isFinite(accuracy) && accuracy >= 0;
 		setElementText(
 			uncert,
 			hasValidAccuracy ? `±${Math.round(accuracy)}${NON_BREAKING_SPACE}m` : UI_TEXT.NOT_AVAILABLE
@@ -1176,8 +1179,9 @@ class UIHelper {
 	/**
 	 * Updates coordinate displays for both SWEREF 99 and WGS84
 	 */
-	updateCoordinates(sweref: SwerefCoordinates, lat: number, lon: number, projectedFractionDigits: number = 0): void {
+	updateCoordinates(sweref: SwerefCoordinates, lat: number, lon: number, projectedFractionDigits: number = 0, isAverage: boolean = false): void {
 		const { swerefn, swerefe, wgs84n, wgs84e } = this.elements;
+		this.displayedCoordinatesAreAverage = isAverage;
 
 		if (!Number.isFinite(sweref.northing) || !Number.isFinite(sweref.easting)) {
 			console.warn("SWEREF 99 coordinates unavailable for position:", { lat, lon });
@@ -1308,7 +1312,10 @@ class UIHelper {
 		const eText = swerefe?.textContent ?? '';
 		// Remove the extra space after "E" that's used for alignment
 		const eTextNormalized = eText.replace(/^E[\s\u00A0]{2}/u, 'E ');
-		return `${nText} ${eTextNormalized} (SWEREF 99 TM)`;
+		const accuracy = !this.displayedCoordinatesAreAverage && this.currentAccuracy !== null
+			? ` ±${Math.round(this.currentAccuracy)} m`
+			: '';
+		return `${nText} ${eTextNormalized} (SWEREF 99 TM)${accuracy}`;
 	}
 
 	/**
@@ -1363,7 +1370,7 @@ function startAveragingSession(): void {
 
 	const average = averagingSession.start(latestPosition.sweref, latestPosition.timestamp);
 	preservedAveragingMetadata = null;
-	uiHelper.updateCoordinates(average, latestPosition.lat, latestPosition.lon, AVERAGING_FRACTION_DIGITS);
+	uiHelper.updateCoordinates(average, latestPosition.lat, latestPosition.lon, AVERAGING_FRACTION_DIGITS, true);
 	uiHelper.updateAveragingMetadata(averagingSession.getMetadata());
 	uiHelper.setButtonState('active', true, true);
 	void screenWakeLock.request();
@@ -1511,7 +1518,7 @@ function handlePositionSuccess(position: GeolocationPosition): void {
 	const averagedSweref = averagingSession.addSample(sweref, position.timestamp);
 	if (averagedSweref) {
 		preservedAveragingMetadata = null;
-		uiHelper.updateCoordinates(averagedSweref, position.coords.latitude, position.coords.longitude, AVERAGING_FRACTION_DIGITS);
+		uiHelper.updateCoordinates(averagedSweref, position.coords.latitude, position.coords.longitude, AVERAGING_FRACTION_DIGITS, true);
 		uiHelper.updateAveragingMetadata(averagingSession.getMetadata());
 	} else {
 		uiHelper.updateCoordinates(sweref, position.coords.latitude, position.coords.longitude);
