@@ -9,7 +9,7 @@ This repository contains Software Bill of Materials (SBOM) files for the sweref9
 
 ## Dependencies
 
-The current dependency set was reviewed against the workflow in `.github/workflows/ci.yml` and the root `package-lock.json` on 2026-12-11. The test stack remains intentionally minimal and uses a small set of transitive overrides required for compatibility and security in the Jest/Babel toolchain; no extra runtime libraries are added beyond the app’s static HTML, TypeScript, and browser-only coordinate logic.
+The current dependency set was reviewed against the workflow in `.github/workflows/ci.yml` and the root `package-lock.json` on 2026-12-17. The test stack remains intentionally minimal and uses a small set of transitive overrides required for compatibility and security in the Jest/Babel toolchain; no extra runtime libraries are added beyond the app’s static HTML, TypeScript, and browser-only coordinate logic.
 
 The project currently uses the following direct external components:
 
@@ -19,9 +19,9 @@ The project currently uses the following direct external components:
 
 ### Build Dependencies
 - **TypeScript** (v7.0.2) - Apache License 2.0 - TypeScript compiler
-- **@babel/core** (v8.1.7) - MIT License - Babel compiler core
+- **@babel/core** (v8.1.8) - MIT License - Babel compiler core
 - **@babel/preset-env** (v8.1.5) - MIT License - Babel preset for environment-specific transpilation
-- **@babel/preset-typescript** (v8.1.5) - MIT License - Babel preset for TypeScript syntax
+- **@babel/preset-typescript** (v8.1.8) - MIT License - Babel preset for TypeScript syntax
 
 ### Test Dependencies
 - **Jest** (v30.5.2) - MIT License - Test runner and assertion framework

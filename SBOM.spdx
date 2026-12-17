@@ -2,7 +2,7 @@ SPDXVersion: SPDX-2.3
 DataLicense: CC0-1.0
 SPDXID: SPDXRef-DOCUMENT
 DocumentName: sweref99-nu
-DocumentNamespace: https://github.com/phieri/sweref99-nu/sbom
+DocumentNamespace: https://github.com/phieri/sweref99-nu/sbom-2026-12-17
 Creator: Tool: manual
 
 # Main Package
@@ -43,14 +43,14 @@ ExternalRef: PACKAGE-MANAGER purl pkg:npm/typescript@7.0.2
 # @babel/core
 PackageName: @babel/core
 SPDXID: SPDXRef-Package-babel-core
-PackageVersion: 8.1.7
+PackageVersion: 8.1.8
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/@babel/core
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/core@8.1.7
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/core@8.1.8
 
 # @babel/preset-env
 PackageName: @babel/preset-env
@@ -67,14 +67,14 @@ ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-env@8.1.5
 # @babel/preset-typescript
 PackageName: @babel/preset-typescript
 SPDXID: SPDXRef-Package-babel-preset-typescript
-PackageVersion: 8.1.5
+PackageVersion: 8.1.8
 PackageSupplier: NOASSERTION
 PackageDownloadLocation: https://www.npmjs.com/package/@babel/preset-typescript
 FilesAnalyzed: false
 PackageLicenseConcluded: MIT
 PackageLicenseDeclared: MIT
 PackageCopyrightText: NOASSERTION
-ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-typescript@8.1.5
+ExternalRef: PACKAGE-MANAGER purl pkg:npm/%40babel/preset-typescript@8.1.8
 
 # @types/jest
 PackageName: @types/jest
