@@ -14,10 +14,10 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Restore lychee cache
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/lychee
           key: lychee-cache-${{ github.run_id }}
@@ -25,7 +25,7 @@ jobs:
             lychee-cache-
 
       - name: Check links with lychee
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@v2.9.0
         with:
           # Check repo markdown and HTML files, while excluding generated-only site assets.
           args: >-
