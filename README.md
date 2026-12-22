@@ -7,6 +7,7 @@ PWA for showing current position in SWEREF 99 TM. Works offline after first visi
 - Animates coordinate increases and decreases unless reduced motion is preferred
 - Supports long-running averaging sessions for stationary measurements
 - Keeps the device screen awake during averaging when the browser supports Wake Lock
+- Offers optional, locally generated sound cues for positioning and averaging events
 - Works offline with ServiceWorker caching
 - Compensates for ITRF/ETRS89 continental drift
 

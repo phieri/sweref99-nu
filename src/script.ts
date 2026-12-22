@@ -403,6 +403,112 @@ function setStoredItem(key: string, value: string): void {
 	}
 }
 
+const SOUND_ENABLED_KEY = 'sweref99-sound-enabled';
+type SoundCue = 'ready' | 'start' | 'stop' | 'error';
+const SOUND_FREQUENCIES: Record<SoundCue, readonly number[]> = {
+	ready: [660, 880],
+	start: [523, 659],
+	stop: [659, 523],
+	error: [440, 330]
+};
+let soundEnabled = false;
+let soundContext: AudioContext | null = null;
+let soundOutput: GainNode | null = null;
+let soundGeneration = 0;
+
+function unlockSound(): Promise<void> | null {
+	if (!soundEnabled) {
+		return null;
+	}
+	try {
+		const AudioContextClass = window.AudioContext ||
+			(window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+		if (!AudioContextClass) {
+			announceStatus('Ljudsignaler stöds inte i denna webbläsare.');
+			return null;
+		}
+		soundContext ??= new AudioContextClass();
+		if (!soundOutput) {
+			soundOutput = soundContext.createGain();
+			soundOutput.connect(soundContext.destination);
+		}
+		soundOutput.gain.setValueAtTime(1, soundContext.currentTime);
+		if (soundContext.state === 'suspended') {
+			return soundContext.resume().catch((error: unknown) => {
+				console.warn('Kunde inte aktivera ljudsignaler:', error);
+				announceStatus('Ljudsignaler kunde inte aktiveras.');
+			});
+		}
+	} catch (error) {
+		console.warn('Kunde inte aktivera ljudsignaler:', error);
+		announceStatus('Ljudsignaler kunde inte aktiveras.');
+	}
+	return null;
+}
+
+function playSound(cue: SoundCue): void {
+	const context = soundContext;
+	if (!soundEnabled || document.hidden || !context || !soundOutput || context.state !== 'running') {
+		return;
+	}
+	try {
+		for (const [index, frequency] of SOUND_FREQUENCIES[cue].entries()) {
+			const start = context.currentTime + index * 0.12;
+			const oscillator = context.createOscillator();
+			const gain = context.createGain();
+			oscillator.type = 'sine';
+			oscillator.frequency.setValueAtTime(frequency, start);
+			gain.gain.setValueAtTime(0.0001, start);
+			gain.gain.exponentialRampToValueAtTime(0.08, start + 0.01);
+			gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.1);
+			oscillator.connect(gain);
+			gain.connect(soundOutput);
+			oscillator.start(start);
+			oscillator.stop(start + 0.1);
+		}
+	} catch (error) {
+		console.warn('Kunde inte spela ljudsignal:', error);
+	}
+}
+
+function initializeSoundSetting(): void {
+	const checkbox = document.getElementById('sound-enabled');
+	if (!(checkbox instanceof HTMLInputElement)) {
+		return;
+	}
+	soundEnabled = getStoredItem(SOUND_ENABLED_KEY) === 'true';
+	checkbox.checked = soundEnabled;
+	if (!window.AudioContext && !(window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) {
+		soundEnabled = false;
+		checkbox.checked = false;
+		checkbox.disabled = true;
+		const description = document.getElementById('sound-description');
+		if (description) {
+			description.textContent = 'Ljudsignaler stöds inte i denna webbläsare.';
+		}
+		return;
+	}
+	checkbox.addEventListener('change', () => {
+		soundEnabled = checkbox.checked;
+		const generation = ++soundGeneration;
+		setStoredItem(SOUND_ENABLED_KEY, String(soundEnabled));
+		if (soundEnabled) {
+			const resumed = unlockSound();
+			if (resumed) {
+				void resumed.then(() => {
+					if (generation === soundGeneration) {
+						playSound('ready');
+					}
+				});
+			} else {
+				playSound('ready');
+			}
+		} else if (soundContext && soundOutput) {
+			soundOutput.gain.setValueAtTime(0, soundContext.currentTime);
+		}
+	});
+}
+
 const INSTALL_VISITS_KEY = 'sweref99-install-visits';
 const INSTALL_DISMISSALS_KEY = 'sweref99-install-dismissals';
 const INSTALL_LAST_DISMISSED_KEY = 'sweref99-install-last-dismissed';
@@ -1345,6 +1451,7 @@ let watchID: number | null = null;
 let watchGeneration = 0;
 let spinnerTimeout: number | null = null;
 let hasReceivedPosition: boolean = false;
+let hasSignaledPosition = false;
 let reportedTransformationFailure = false;
 let currentSpeed: number | null = null;
 let latestPosition: PositionSnapshot | null = null;
@@ -1433,6 +1540,7 @@ function startGeolocationWatch(onError: () => void): void {
 
 	const generation = ++watchGeneration;
 	reportedTransformationFailure = false;
+	hasSignaledPosition = false;
 	try {
 		watchID = navigator.geolocation.watchPosition(
 			(position) => {
@@ -1505,9 +1613,14 @@ function handlePositionSuccess(position: GeolocationPosition): void {
 	const isValidSweref = Number.isFinite(sweref.northing) && Number.isFinite(sweref.easting);
 	if (!isValidSweref && !reportedTransformationFailure) {
 		showNotification(UI_TEXT.ERROR_TRANSFORMATION, NOTIFICATION_DURATION.ERROR, UI_TEXT.ERROR_TRANSFORMATION_TITLE);
+		playSound('error');
 		reportedTransformationFailure = true;
 	} else if (isValidSweref) {
 		reportedTransformationFailure = false;
+		if (!hasSignaledPosition) {
+			playSound('ready');
+			hasSignaledPosition = true;
+		}
 	}
 	latestPosition = {
 		sweref,
@@ -1538,6 +1651,7 @@ function handlePositionError(): void {
 	deactivateAveragingSession(true);
 	uiHelper.setButtonState('stopped', false);
 	showNotification(UI_TEXT.ERROR_NO_POSITION, NOTIFICATION_DURATION.ERROR, UI_TEXT.ERROR_NO_POSITION_TITLE);
+	playSound('error');
 }
 
 /**
@@ -1559,6 +1673,9 @@ function handlePositionRestoreError(): void {
 function posInit(event: Event): void {
 	clearSpinnerTimeout();
 	uiHelper.setLoadingState(false);
+	if (event.type !== 'restore') {
+		unlockSound();
+	}
 
 	// Handle restore events differently - test geolocation availability first
 	if (event.type === "restore") {
@@ -1594,6 +1711,9 @@ function posInit(event: Event): void {
  * Handle page visibility changes and back navigation to restore positioning state
  */
 function handleVisibilityChange(): void {
+	if (soundContext && soundOutput) {
+		soundOutput.gain.setValueAtTime(soundEnabled && !document.hidden ? 1 : 0, soundContext.currentTime);
+	}
 	if (document.hidden) {
 		void screenWakeLock.release();
 		return;
@@ -1745,20 +1865,27 @@ function initializeEventListeners(): void {
 	
 	// Stop button
 	stopbtn?.addEventListener("click", () => {
+		unlockSound();
 		const preserveDisplayedAverage = averagingSession.isActive();
 		deactivateAveragingSession(preserveDisplayedAverage);
 		stopGeolocationWatch();
 		uiHelper.setButtonState('stopped', hasReceivedPosition);
 		uiHelper.resetSpeedDisplay();
+		playSound('stop');
 	});
 
 	avgbtn?.addEventListener("click", () => {
+		unlockSound();
 		if (averagingSession.isActive()) {
 			deactivateAveragingSession();
+			playSound('stop');
 			return;
 		}
 
 		startAveragingSession();
+		if (averagingSession.isActive()) {
+			playSound('start');
+		}
 	});
 
 	// Speed unit cycling
@@ -1903,6 +2030,7 @@ function initializeApplication(): void {
 	}
 
 	initializeEventListeners();
+	initializeSoundSetting();
 	initializeDetailsStatePersistence();
 	initializeInstallPrompt();
 	initializeShareIcon();
