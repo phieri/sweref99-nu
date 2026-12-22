@@ -196,14 +196,14 @@ pre {
 	cursor: pointer;
 }
 
+.sound-setting[hidden] {
+	display: none;
+}
+
 .sound-setting input {
 	width: 1.25rem;
 	height: 1.25rem;
 	accent-color: AccentColor;
-}
-
-#sound-description {
-	margin-top: -0.75rem;
 }
 
 button {

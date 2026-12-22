@@ -404,9 +404,11 @@ function setStoredItem(key: string, value: string): void {
 }
 
 const SOUND_ENABLED_KEY = 'sweref99-sound-enabled';
-type SoundCue = 'ready' | 'start' | 'stop' | 'error';
+type SoundCue = 'ready' | 'good' | 'bad' | 'start' | 'stop' | 'error';
 const SOUND_FREQUENCIES: Record<SoundCue, readonly number[]> = {
 	ready: [660, 880],
+	good: [880],
+	bad: [440],
 	start: [523, 659],
 	stop: [659, 523],
 	error: [440, 330]
@@ -481,12 +483,11 @@ function initializeSoundSetting(): void {
 	if (!window.AudioContext && !(window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) {
 		soundEnabled = false;
 		checkbox.checked = false;
-		checkbox.disabled = true;
-		const description = document.getElementById('sound-description');
-		if (description) {
-			description.textContent = 'Ljudsignaler stöds inte i denna webbläsare.';
-		}
 		return;
+	}
+	const setting = checkbox.closest('label');
+	if (setting) {
+		setting.hidden = false;
 	}
 	checkbox.addEventListener('change', () => {
 		soundEnabled = checkbox.checked;
@@ -1451,7 +1452,6 @@ let watchID: number | null = null;
 let watchGeneration = 0;
 let spinnerTimeout: number | null = null;
 let hasReceivedPosition: boolean = false;
-let hasSignaledPosition = false;
 let reportedTransformationFailure = false;
 let currentSpeed: number | null = null;
 let latestPosition: PositionSnapshot | null = null;
@@ -1540,7 +1540,6 @@ function startGeolocationWatch(onError: () => void): void {
 
 	const generation = ++watchGeneration;
 	reportedTransformationFailure = false;
-	hasSignaledPosition = false;
 	try {
 		watchID = navigator.geolocation.watchPosition(
 			(position) => {
@@ -1617,10 +1616,8 @@ function handlePositionSuccess(position: GeolocationPosition): void {
 		reportedTransformationFailure = true;
 	} else if (isValidSweref) {
 		reportedTransformationFailure = false;
-		if (!hasSignaledPosition) {
-			playSound('ready');
-			hasSignaledPosition = true;
-		}
+		const accuracy = position.coords.accuracy;
+		playSound(Number.isFinite(accuracy) && accuracy >= 0 && accuracy <= ACCURACY_THRESHOLD_METERS ? 'good' : 'bad');
 	}
 	latestPosition = {
 		sweref,
