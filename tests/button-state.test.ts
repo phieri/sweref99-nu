@@ -19,6 +19,14 @@ describe('button state integration', () => {
 		removeShareSupport();
 	});
 
+	it('shows text matching the accessible name on each action button', () => {
+		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
+		for (const id of ['pos-btn', 'stop-btn', 'avg-btn', 'share-btn']) {
+			const button = markup.getElementById(id);
+			expect(button?.querySelector('span')?.textContent).toBe(button?.getAttribute('aria-label'));
+		}
+	});
+
 	it.each([
 		['iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605.1', 'apple'],
 		['iPhone Chrome', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) CriOS/120.0 Safari/604.1', 'apple'],
@@ -106,15 +114,18 @@ describe('button state integration', () => {
 		const avgButton = getRequiredElement('avg-btn', HTMLButtonElement);
 
 		// Act
+		expect(avgButton.querySelector('.avg-label')?.textContent).toBe('Starta medelvärde');
 		posButton.click();
 		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		avgButton.click();
 		expect(avgButton.getAttribute('aria-label')).toBe('Stoppa medelvärde');
+		expect(avgButton.querySelector('.avg-label')?.textContent).toBe('Stoppa medelvärde');
 
 		avgButton.click();
 
 		// Assert
 		expect(avgButton.getAttribute('aria-label')).toBe('Starta medelvärde');
+		expect(avgButton.querySelector('.avg-label')?.textContent).toBe('Starta medelvärde');
 		expect(avgButton.disabled).toBe(false);
 	});
 
