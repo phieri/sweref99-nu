@@ -236,6 +236,10 @@ button:disabled {
 }
 
 .controls-row > button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
 	width: 100%;
 }
 
@@ -243,7 +247,7 @@ button:disabled {
 	display: block;
 	width: 1.5rem;
 	height: 1.5rem;
-	margin-inline: auto;
+	flex: none;
 	fill: currentColor;
 }
 

@@ -254,6 +254,7 @@ function setAveragingButtonIcon(button: HTMLElement | null, isActive: boolean): 
 
 	playIcon?.toggleAttribute('hidden', isActive);
 	pauseIcon?.toggleAttribute('hidden', !isActive);
+	setElementText(button.querySelector<HTMLElement>('.avg-label'), label);
 	button.setAttribute('aria-label', label);
 	button.setAttribute('title', label);
 }

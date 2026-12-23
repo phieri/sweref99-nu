@@ -203,6 +203,7 @@ export function renderApplicationShell(options: {
 		<button id="avg-btn" type="button" disabled aria-label="Starta medelvärde">
 			<svg class="avg-play-icon"></svg>
 			<svg class="avg-pause-icon" hidden></svg>
+			<span class="avg-label">Starta medelvärde</span>
 		</button>
 		<button id="share-btn" type="button" disabled aria-label="Dela position">
 			<svg class="control-icon"></svg>
