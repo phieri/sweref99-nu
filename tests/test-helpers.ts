@@ -211,7 +211,7 @@ export function renderApplicationShell(options: {
 		<button id="share-btn" type="button" disabled aria-label="Dela position">
 			<span class="control-icon"></span>
 		</button>
-		<button id="stop-btn" type="button" disabled aria-label="Stoppa positionering">
+		<button id="stop-btn" type="button" disabled aria-label="Pausa positionering">
 			<span class="control-icon"></span>
 		</button>
 		<dialog id="notification-dialog">
