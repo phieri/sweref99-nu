@@ -77,7 +77,6 @@ describe('service worker update flow', () => {
 		it('serves the refreshed root response offline after an online navigation', async () => {
 			const source = readFileSync('_site/sw.js', 'utf8');
 			const listeners: Record<string, (event: any) => void> = {};
-			const entries = new Map<string, FakeResponse>();
 
 			class FakeHeaders {
 				private readonly values: Record<string, string>;
@@ -117,6 +116,10 @@ describe('service worker update flow', () => {
 				}
 			}
 
+			const entries = new Map<string, FakeResponse>();
+			const oldEntries = new Map<string, FakeResponse>([
+				['https://sweref99.nu/index.html', new FakeResponse('old root')]
+			]);
 			const cache = {
 				async put(key: string, response: FakeResponse) {
 					entries.set(String(key), response.clone());
@@ -128,7 +131,7 @@ describe('service worker update flow', () => {
 			};
 			const cachesMock = {
 				open: jest.fn(async () => cache),
-				match: jest.fn(async (key: string) => entries.get(String(key))),
+				match: jest.fn(async (key: string) => oldEntries.get(String(key)) ?? entries.get(String(key))),
 				keys: jest.fn(async () => ['sweref99-52']),
 				delete: jest.fn(async () => true)
 			};
