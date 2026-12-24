@@ -197,6 +197,9 @@ export function renderApplicationShell(options: {
 		<div id="sweref-e"></div>
 		<div id="wgs84-n"></div>
 		<div id="wgs84-e"></div>
+		<div id="app-status" aria-live="polite"></div>
+		<button id="copy-sweref-btn" type="button" disabled></button>
+		<button id="copy-wgs84-btn" type="button" disabled></button>
 		<button id="pos-btn" type="button" disabled aria-label="Starta positionering">
 			<svg class="control-icon"><path d="M8 5v14l11-7z"/></svg>
 		</button>

@@ -20,9 +20,76 @@ describe('coordinate formatting integration', () => {
 	afterEach(() => {
 		jest.useRealTimers();
 		jest.restoreAllMocks();
+		Reflect.deleteProperty(navigator, 'clipboard');
 		window.localStorage.clear();
 		document.body.innerHTML = '';
 		removeShareSupport();
+	});
+
+	it('copies each displayed coordinate pair, including a stopped average', async () => {
+		renderApplicationShell();
+		const writeText = jest.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+		const geolocation = installGeolocationHarness();
+		installProj4();
+		await loadApplicationModule();
+		const swerefButton = getRequiredElement('copy-sweref-btn', HTMLButtonElement);
+		const wgsButton = getRequiredElement('copy-wgs84-btn', HTMLButtonElement);
+		expect(swerefButton.disabled).toBe(true);
+		expect(wgsButton.disabled).toBe(true);
+
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
+		expect(swerefButton.disabled).toBe(false);
+		expect(wgsButton.disabled).toBe(false);
+		swerefButton.click();
+		wgsButton.click();
+		await flushMicrotasks();
+		const displayedSweref = ['sweref-n', 'sweref-e']
+			.map(id => getRequiredElement(id, HTMLDivElement).textContent)
+			.join(' ').replace(/\s+/gu, ' ').trim();
+		expect(writeText).toHaveBeenNthCalledWith(1, displayedSweref);
+		expect(writeText).toHaveBeenNthCalledWith(2, 'N 59,33° E 18,07°');
+		expect(getRequiredElement('app-status', HTMLDivElement).textContent).toBe('WGS 84 kopierat till urklipp.');
+
+		getRequiredElement('avg-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.34, longitude: 18.08 }));
+		getRequiredElement('stop-btn', HTMLButtonElement).click();
+		swerefButton.click();
+		await flushMicrotasks();
+		expect(writeText).toHaveBeenLastCalledWith(expect.stringMatching(/^N \d+,\d{2} E \d+,\d{2}$/u));
+	});
+
+	it('enables copying WGS 84 independently of projection and reports clipboard errors', async () => {
+		renderApplicationShell();
+		const writeText = jest.fn().mockRejectedValue(new Error('Permission denied'));
+		Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+		const geolocation = installGeolocationHarness();
+		installProj4Mock(() => [Number.NaN, Number.NaN]);
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		await loadApplicationModule();
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
+		expect(getRequiredElement('copy-sweref-btn', HTMLButtonElement).disabled).toBe(true);
+		const wgsButton = getRequiredElement('copy-wgs84-btn', HTMLButtonElement);
+		expect(wgsButton.disabled).toBe(false);
+		wgsButton.click();
+		await flushMicrotasks();
+		expect(getRequiredElement('notification-title', HTMLSpanElement).textContent).toBe('Kopiering misslyckades');
+
+		geolocation.emitPosition(createMockPosition({ latitude: Number.NaN, longitude: 18.07 }));
+		expect(wgsButton.disabled).toBe(true);
+	});
+
+	it('keeps copying disabled when the clipboard API is unavailable', async () => {
+		renderApplicationShell();
+		const geolocation = installGeolocationHarness();
+		installProj4();
+		await loadApplicationModule();
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
+		expect(getRequiredElement('copy-sweref-btn', HTMLButtonElement).disabled).toBe(true);
+		expect(getRequiredElement('copy-wgs84-btn', HTMLButtonElement).disabled).toBe(true);
 	});
 
 	it('renders aligned SWEREF coordinates after a position update', async () => {

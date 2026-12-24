@@ -1024,6 +1024,8 @@ type AppElementMap = {
 	swerefe: HTMLElement | null;
 	wgs84n: HTMLElement | null;
 	wgs84e: HTMLElement | null;
+	copySwerefBtn: HTMLButtonElement | null;
+	copyWgs84Btn: HTMLButtonElement | null;
 	posbtn: HTMLElement | null;
 	avgbtn: HTMLElement | null;
 	sharebtn: HTMLElement | null;
@@ -1045,6 +1047,8 @@ function getAppElementMap(): AppElementMap {
 		swerefe: getElementById('sweref-e'),
 		wgs84n: getElementById('wgs84-n'),
 		wgs84e: getElementById('wgs84-e'),
+		copySwerefBtn: getElementById<HTMLButtonElement>('copy-sweref-btn'),
+		copyWgs84Btn: getElementById<HTMLButtonElement>('copy-wgs84-btn'),
 		posbtn: getElementById('pos-btn'),
 		avgbtn: getElementById('avg-btn'),
 		sharebtn: getElementById('share-btn'),
@@ -1288,10 +1292,11 @@ class UIHelper {
 	 * Updates coordinate displays for both SWEREF 99 and WGS84
 	 */
 	updateCoordinates(sweref: SwerefCoordinates, lat: number, lon: number, projectedFractionDigits: number = 0, isAverage: boolean = false): void {
-		const { swerefn, swerefe, wgs84n, wgs84e } = this.elements;
+		const { swerefn, swerefe, wgs84n, wgs84e, copySwerefBtn, copyWgs84Btn } = this.elements;
 		this.displayedCoordinatesAreAverage = isAverage;
 
-		if (!Number.isFinite(sweref.northing) || !Number.isFinite(sweref.easting)) {
+		const validSweref = Number.isFinite(sweref.northing) && Number.isFinite(sweref.easting);
+		if (!validSweref) {
 			console.warn("SWEREF 99 coordinates unavailable for position:", { lat, lon });
 			this.previousProjectedCoordinates = null;
 			setElementText(swerefn, UI_TEXT.NOT_AVAILABLE);
@@ -1311,6 +1316,9 @@ class UIHelper {
 
 		setElementText(wgs84n, isValidLatitude(lat) ? formatWgs84Coordinate('N', lat) : UI_TEXT.NOT_AVAILABLE);
 		setElementText(wgs84e, isValidLongitude(lon) ? formatWgs84Coordinate('E', lon) : UI_TEXT.NOT_AVAILABLE);
+		const canCopy = typeof navigator.clipboard?.writeText === 'function';
+		if (copySwerefBtn) copySwerefBtn.disabled = !canCopy || !validSweref;
+		if (copyWgs84Btn) copyWgs84Btn.disabled = !canCopy || !isValidLatitude(lat) || !isValidLongitude(lon);
 	}
 
 	updateAveragingMetadata(metadata: AveragingMetadata | null): void {
@@ -1890,6 +1898,22 @@ function initializeEventListeners(): void {
 	speed?.addEventListener("click", () => {
 		uiHelper.cycleSpeedUnit(currentSpeed, SPEED_THRESHOLD_MS);
 	});
+
+	for (const [button, north, east, name] of [
+		[appElements.copySwerefBtn, appElements.swerefn, appElements.swerefe, 'SWEREF 99 TM'],
+		[appElements.copyWgs84Btn, appElements.wgs84n, appElements.wgs84e, 'WGS 84']
+	] as const) {
+		button?.addEventListener('click', async () => {
+			try {
+				const coordinates = `${north?.textContent ?? ''} ${east?.textContent ?? ''}`.replace(/\s+/gu, ' ').trim();
+				await navigator.clipboard.writeText(coordinates);
+				announceStatus(`${name} kopierat till urklipp.`);
+			} catch (error) {
+				console.warn('Kunde inte kopiera koordinater:', error);
+				showNotification('Kunde inte kopiera koordinaterna till urklipp.', NOTIFICATION_DURATION.ERROR, 'Kopiering misslyckades');
+			}
+		});
+	}
 
 	// Share button
 	sharebtn?.addEventListener("click", async () => {
