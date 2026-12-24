@@ -27,6 +27,19 @@ describe('button state integration', () => {
 		}
 	});
 
+	it('provides labelled, initially disabled copy buttons within their coordinate sections', () => {
+		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
+		for (const [section, id, label] of [
+			['details-sweref', 'copy-sweref-btn', 'Kopiera SWEREF 99 TM till urklipp'],
+			['details-wgs84', 'copy-wgs84-btn', 'Kopiera WGS 84 till urklipp']
+		]) {
+			const button = markup.getElementById(section)?.querySelector(`#${id}`);
+			expect(button?.hasAttribute('disabled')).toBe(true);
+			expect(button?.getAttribute('aria-label')).toBe(label);
+			expect(button?.querySelector('.copy-icon')?.getAttribute('aria-hidden')).toBe('true');
+		}
+	});
+
 	it.each([
 		['iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/605.1', 'apple'],
 		['iPhone Chrome', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) CriOS/120.0 Safari/604.1', 'apple'],

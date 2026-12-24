@@ -1,7 +1,7 @@
 // Service Worker för SWEREF 99 TM PWA
 // Hanterar offline-caching av alla nödvändiga resurser
 
-const CACHE_VERSION = '62';
+const CACHE_VERSION = '64';
 const CACHE_NAME = `sweref99-${CACHE_VERSION}`;
 const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
 
@@ -11,6 +11,7 @@ const ASSETS_TO_CACHE = [
 	'/index.html',
 	'/om.html',
 	'/stil.css',
+	'/copy.svg',
 	'/script.js',
 	'/proj4.js',
 	'/app.webmanifest',

@@ -115,6 +115,31 @@ pre {
 	font-size: 1.1rem;
 }
 
+.coordinate-group {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.coordinate-group > div {
+	min-width: 0;
+}
+
+.copy-btn {
+	display: grid;
+	place-items: center;
+	flex: none;
+	padding: 0.5rem;
+}
+
+.copy-icon {
+	background: currentColor;
+	-webkit-mask: url("copy.svg") center / contain no-repeat;
+	mask: url("copy.svg") center / contain no-repeat;
+	forced-color-adjust: none;
+}
+
 #details-sweref .coords {
 	font-size: clamp(2rem, 9vw, 2.75rem);
 	font-weight: 650;
