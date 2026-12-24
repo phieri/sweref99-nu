@@ -23,21 +23,20 @@ describe('button state integration', () => {
 		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
 		for (const id of ['pos-btn', 'stop-btn', 'avg-btn', 'share-btn']) {
 			const button = markup.getElementById(id);
-			expect(button?.querySelector('span')?.textContent).toBe(button?.getAttribute('aria-label'));
+			expect(button?.querySelector('span:not([aria-hidden])')?.textContent).toBe(button?.getAttribute('aria-label'));
 		}
 	});
 
-	it('provides labelled, initially disabled copy buttons within their coordinate sections', () => {
+	it('places the labelled SWEREF copy button beside sharing and removes WGS 84 copying', () => {
 		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
-		for (const [section, id, label] of [
-			['details-sweref', 'copy-sweref-btn', 'Kopiera SWEREF 99 TM till urklipp'],
-			['details-wgs84', 'copy-wgs84-btn', 'Kopiera WGS 84 till urklipp']
-		]) {
-			const button = markup.getElementById(section)?.querySelector(`#${id}`);
-			expect(button?.hasAttribute('disabled')).toBe(true);
-			expect(button?.getAttribute('aria-label')).toBe(label);
-			expect(button?.querySelector('.copy-icon')?.getAttribute('aria-hidden')).toBe('true');
-		}
+		const actions = markup.querySelector('.share-actions');
+		const button = actions?.querySelector('#copy-sweref-btn');
+		expect(actions?.querySelector('#share-btn')).not.toBeNull();
+		expect(button?.hasAttribute('disabled')).toBe(true);
+		expect(button?.getAttribute('aria-label')).toBe('Kopiera SWEREF 99 TM till urklipp');
+		expect(button?.querySelector('.copy-icon')?.getAttribute('aria-hidden')).toBe('true');
+		expect(actions?.querySelector('#copy-status')?.getAttribute('role')).toBe('status');
+		expect(markup.getElementById('copy-wgs84-btn')).toBeNull();
 	});
 
 	it.each([

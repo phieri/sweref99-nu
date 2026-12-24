@@ -34,6 +34,7 @@ type SpeedUnit = 'm/s' | 'km/h' | 'mph';
  * Prevents UI flicker for fast position updates
  */
 const SPINNER_DELAY_MS: number = 5000;
+const COPY_STATUS_DURATION_MS = 2500;
 
 /**
  * Geolocation API options
@@ -131,8 +132,8 @@ function setAveragingButtonIcon(button: HTMLElement | null, isActive: boolean): 
 		return;
 	}
 
-	const playIcon = button.querySelector<SVGElement>('.avg-play-icon');
-	const pauseIcon = button.querySelector<SVGElement>('.avg-pause-icon');
+	const playIcon = button.querySelector<HTMLElement>('.avg-play-icon');
+	const pauseIcon = button.querySelector<HTMLElement>('.avg-pause-icon');
 	const label = isActive ? UI_TEXT.AVERAGING_BUTTON_STOP : UI_TEXT.AVERAGING_BUTTON_START;
 
 	playIcon?.toggleAttribute('hidden', isActive);
@@ -599,7 +600,7 @@ type AppElementMap = {
 	wgs84n: HTMLElement | null;
 	wgs84e: HTMLElement | null;
 	copySwerefBtn: HTMLButtonElement | null;
-	copyWgs84Btn: HTMLButtonElement | null;
+	copyStatus: HTMLElement | null;
 	posbtn: HTMLElement | null;
 	avgbtn: HTMLElement | null;
 	sharebtn: HTMLElement | null;
@@ -609,7 +610,7 @@ type AppElementMap = {
 	notificationContent: HTMLElement | null;
 	notificationHeader: HTMLElement | null;
 	notificationTitle: HTMLElement | null;
-	notificationCountdown: SVGCircleElement | null;
+	notificationCountdown: HTMLElement | null;
 };
 
 function getAppElementMap(): AppElementMap {
@@ -622,7 +623,7 @@ function getAppElementMap(): AppElementMap {
 		wgs84n: getElementById('wgs84-n'),
 		wgs84e: getElementById('wgs84-e'),
 		copySwerefBtn: getElementById<HTMLButtonElement>('copy-sweref-btn'),
-		copyWgs84Btn: getElementById<HTMLButtonElement>('copy-wgs84-btn'),
+		copyStatus: getElementById('copy-status'),
 		posbtn: getElementById('pos-btn'),
 		avgbtn: getElementById('avg-btn'),
 		sharebtn: getElementById('share-btn'),
@@ -632,7 +633,7 @@ function getAppElementMap(): AppElementMap {
 		notificationContent: getElementById('notification-content'),
 		notificationHeader: getElementById('notification-header'),
 		notificationTitle: getElementById('notification-title'),
-		notificationCountdown: getElementById<SVGCircleElement>('notification-countdown')
+		notificationCountdown: getElementById<HTMLElement>('notification-countdown')
 	};
 }
 
@@ -866,7 +867,7 @@ class UIHelper {
 	 * Updates coordinate displays for both SWEREF 99 and WGS84
 	 */
 	updateCoordinates(sweref: SwerefCoordinates, lat: number, lon: number, projectedFractionDigits: number = 0, isAverage: boolean = false): void {
-		const { swerefn, swerefe, wgs84n, wgs84e, copySwerefBtn, copyWgs84Btn } = this.elements;
+		const { swerefn, swerefe, wgs84n, wgs84e, copySwerefBtn } = this.elements;
 		this.displayedCoordinatesAreAverage = isAverage;
 
 		const validSweref = Number.isFinite(sweref.northing) && Number.isFinite(sweref.easting);
@@ -892,7 +893,6 @@ class UIHelper {
 		setElementText(wgs84e, isValidLongitude(lon) ? formatWgs84Coordinate('E', lon) : UI_TEXT.NOT_AVAILABLE);
 		const canCopy = typeof navigator.clipboard?.writeText === 'function';
 		if (copySwerefBtn) copySwerefBtn.disabled = !canCopy || !validSweref;
-		if (copyWgs84Btn) copyWgs84Btn.disabled = !canCopy || !isValidLatitude(lat) || !isValidLongitude(lon);
 	}
 
 	updateAveragingMetadata(metadata: AveragingMetadata | null): void {
@@ -1473,21 +1473,22 @@ function initializeEventListeners(): void {
 		uiHelper.cycleSpeedUnit(currentSpeed, SPEED_THRESHOLD_MS);
 	});
 
-	for (const [button, north, east, name] of [
-		[appElements.copySwerefBtn, appElements.swerefn, appElements.swerefe, 'SWEREF 99 TM'],
-		[appElements.copyWgs84Btn, appElements.wgs84n, appElements.wgs84e, 'WGS 84']
-	] as const) {
-		button?.addEventListener('click', async () => {
-			try {
-				const coordinates = `${north?.textContent ?? ''} ${east?.textContent ?? ''}`.replace(/\s+/gu, ' ').trim();
-				await navigator.clipboard.writeText(coordinates);
-				announceStatus(`${name} kopierat till urklipp.`);
-			} catch (error) {
-				console.warn('Kunde inte kopiera koordinater:', error);
-				showNotification('Kunde inte kopiera koordinaterna till urklipp.', NOTIFICATION_DURATION.ERROR, 'Kopiering misslyckades');
-			}
-		});
-	}
+	let copyStatusTimeout: number | undefined;
+	appElements.copySwerefBtn?.addEventListener('click', async () => {
+		window.clearTimeout(copyStatusTimeout);
+		setElementText(appElements.copyStatus, '');
+		try {
+			const coordinates = `${appElements.swerefn?.textContent ?? ''} ${appElements.swerefe?.textContent ?? ''}`.replace(/\s+/gu, ' ').trim();
+			await navigator.clipboard.writeText(coordinates);
+			setElementText(appElements.copyStatus, 'Kopierat till urklipp');
+			copyStatusTimeout = window.setTimeout(() => {
+				setElementText(appElements.copyStatus, '');
+			}, COPY_STATUS_DURATION_MS);
+		} catch (error) {
+			console.warn('Kunde inte kopiera koordinater:', error);
+			showNotification('Kunde inte kopiera koordinaterna till urklipp.', NOTIFICATION_DURATION.ERROR, 'Kopiering misslyckades');
+		}
+	});
 
 	// Share button
 	sharebtn?.addEventListener("click", async () => {
