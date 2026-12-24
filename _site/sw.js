@@ -1,7 +1,7 @@
 // Service Worker för SWEREF 99 TM PWA
 // Hanterar offline-caching av alla nödvändiga resurser
 
-const CACHE_VERSION = '68';
+const CACHE_VERSION = '69';
 const CACHE_NAME = `sweref99-${CACHE_VERSION}`;
 const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
 
@@ -103,13 +103,18 @@ function isNavigationRequest(request) {
 
 async function getOfflineFallback(request) {
 	if (request.headers.get('accept')?.includes('text/html')) {
-		const fallbackResponse = await caches.match('/index.html');
+		const fallbackResponse = await matchCurrentCache('/index.html');
 		if (fallbackResponse) {
 			return fallbackResponse;
 		}
 	}
 
 	return createTextResponse('Offline och resurs saknas i cache', 503);
+}
+
+async function matchCurrentCache(request, options) {
+	const cache = await caches.open(CACHE_NAME);
+	return cache.match(request, options);
 }
 
 async function cacheResponse(request, response) {
@@ -150,7 +155,7 @@ function getCanonicalNavigationUrl(request) {
 }
 
 async function handleRequest(request) {
-	const cachedResponse = await caches.match(request);
+	const cachedResponse = await matchCurrentCache(request);
 	if (cachedResponse) {
 		return cachedResponse;
 	}
@@ -232,7 +237,7 @@ self.addEventListener('fetch', (event) => {
 			}
 
 			const canonicalUrl = getCanonicalNavigationUrl(event.request);
-			const cachedResponse = await caches.match(canonicalUrl.href, { ignoreSearch: true });
+			const cachedResponse = await matchCurrentCache(canonicalUrl.href, { ignoreSearch: true });
 			if (cachedResponse) {
 				return cachedResponse;
 			}
