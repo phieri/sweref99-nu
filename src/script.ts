@@ -103,6 +103,7 @@ const SPEED_UNIT_ORDER: SpeedUnit[] = ['m/s', 'km/h', 'mph'];
  * LocalStorage key for speed unit preference
  */
 const SPEED_UNIT_STORAGE_KEY = 'sweref99-speed-unit';
+const FIRST_VISIT_STORAGE_KEY = 'sweref99-visited';
 const AVERAGING_FRACTION_DIGITS = 2;
 const NON_BREAKING_SPACE = '\u00A0';
 const DECIMAL_SEPARATOR_PATTERN = /\./g;
@@ -1251,6 +1252,7 @@ function handlePositionRestoreError(): void {
  * @param event - Event that triggered position initialization (click, dblclick, or restore)
  */
 function posInit(event: Event): void {
+	posbtn?.classList.remove('first-visit-hint');
 	clearSpinnerTimeout();
 	uiHelper.setLoadingState(false);
 	if (event.type !== 'restore') {
@@ -1626,6 +1628,34 @@ function initializeApplication(): void {
 		return;
 	}
 
+	const shareAppButton = document.getElementById('share-app-btn');
+	if (shareAppButton) {
+		const status = document.getElementById('share-app-status');
+		shareAppButton.addEventListener('click', async () => {
+			const shareData = { title: 'SWEREF 99 TM', url: 'https://sweref99.nu/' };
+			if (!isShareSupported()) {
+				if (status) status.hidden = false;
+				return;
+			}
+			try {
+				if (typeof navigator.canShare === 'function' && !navigator.canShare(shareData)) {
+					if (status) status.hidden = false;
+					return;
+				}
+				await navigator.share(shareData);
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'AbortError') return;
+				console.warn('Kunde inte dela webbappen:', error);
+				if (status) status.hidden = false;
+			}
+		});
+		return;
+	}
+
+	if (posbtn && getStoredItem(FIRST_VISIT_STORAGE_KEY) === null) {
+		posbtn.classList.add('first-visit-hint');
+		setStoredItem(FIRST_VISIT_STORAGE_KEY, 'true');
+	}
 	initializeEventListeners();
 	initializeSoundSetting();
 	initializeDetailsStatePersistence();

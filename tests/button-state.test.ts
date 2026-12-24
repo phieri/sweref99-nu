@@ -35,8 +35,31 @@ describe('button state integration', () => {
 		expect(button?.hasAttribute('disabled')).toBe(true);
 		expect(button?.getAttribute('aria-label')).toBe('Kopiera SWEREF 99 TM till urklipp');
 		expect(button?.querySelector('.copy-icon')?.getAttribute('aria-hidden')).toBe('true');
+		expect(button?.textContent).toContain('Kopiera');
 		expect(actions?.querySelector('#copy-status')?.getAttribute('role')).toBe('status');
 		expect(markup.getElementById('copy-wgs84-btn')).toBeNull();
+	});
+
+	it('shows the start hint only on the first visit and stops it when positioning starts', async () => {
+		renderApplicationShell();
+		installGeolocationHarness();
+		await loadApplicationModule();
+		const button = getRequiredElement('pos-btn', HTMLButtonElement);
+		expect(button.classList.contains('first-visit-hint')).toBe(true);
+		button.click();
+		expect(button.classList.contains('first-visit-hint')).toBe(false);
+
+		renderApplicationShell();
+		await loadApplicationModule();
+		expect(getRequiredElement('pos-btn', HTMLButtonElement).classList.contains('first-visit-hint')).toBe(false);
+	});
+
+	it('labels the positioning pause control consistently', () => {
+		const markup = new DOMParser().parseFromString(readFileSync('_site/index.html', 'utf8'), 'text/html');
+		const button = markup.getElementById('stop-btn');
+		expect(button?.textContent?.trim()).toBe('Pausa positionering');
+		expect(button?.getAttribute('aria-label')).toBe('Pausa positionering');
+		expect(button?.getAttribute('title')).toBe('Pausa positionering');
 	});
 
 	it.each([

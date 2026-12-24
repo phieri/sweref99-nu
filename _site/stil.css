@@ -116,9 +116,11 @@ pre {
 }
 
 .copy-btn {
-	display: grid;
-	place-items: center;
-	padding: 0.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
 }
 
 .copy-action {
@@ -161,9 +163,22 @@ pre {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	#pos-btn.first-visit-hint:not(:disabled) {
+		animation: start-hint 1.8s ease-in-out infinite;
+	}
+
+	@keyframes start-hint {
+		0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, AccentColor 50%, transparent); }
+		50% { box-shadow: 0 0 0 0.3rem color-mix(in srgb, AccentColor 35%, transparent); }
+	}
+
 	.coordinate-up,
 	.coordinate-down {
 		display: inline-block;
+	}
+
+	#share-app-btn {
+		margin-bottom: 0.75rem;
 	}
 
 	.coordinate-up {

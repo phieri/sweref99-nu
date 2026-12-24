@@ -24,6 +24,7 @@
 		
 		<!-- Stylesheets -->
 		<link rel="stylesheet" href="/stil.css">
+		<script type="module" src="script.js"></script>
 	</head>
 	<body>
 		<header class="container">
@@ -31,6 +32,9 @@
 		</header>
 		<main class="container">
 			<p>Webbapp som visar din nuvarande position i SWEREF&nbsp;99 TM-koordinater.</p>
+			<button id="share-app-btn" type="button">Dela webbappen</button>
+			<p id="share-app-status" role="status" hidden>Dela länken till webbappen: <a href="https://sweref99.nu/">https://sweref99.nu/</a></p>
+			<p>Delningsknappen ovan delar länken till webbappen, inte din position.</p>
 			<p>Ingen platsinformation lämnar webbläsaren.</p>
 			<p>Appen fungerar offline efter första besöket genom lokal caching.</p>
 			<p>Med kopieringsknappen intill delningsknappen kan du kopiera de visade SWEREF 99-koordinaterna till urklipp när webbläsaren stöder det.</p>
