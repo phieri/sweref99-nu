@@ -4,8 +4,13 @@ SPLASH_SIZES := 320x568-2 360x780-3 375x667-2 375x812-3 390x844-3 \
 	428x926-3 430x932-3 440x956-3
 SPLASH_IMAGES := $(foreach size,$(SPLASH_SIZES),$(addprefix _site/images/splash-$(size)-,portrait.png landscape.png))
 
-script.js:
-	./node_modules/.bin/tsc
+SCRIPT_SOURCES := $(sort $(wildcard src/*.ts))
+
+script.js: _site/script.js _site/core.js
+
+_site/script.js _site/core.js &: $(SCRIPT_SOURCES) tsconfig.json
+	rm -f .tsbuildinfo
+	./node_modules/.bin/tsc --incremental false
 
 # Generate app icons from SVG source
 icons: \

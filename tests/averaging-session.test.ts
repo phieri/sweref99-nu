@@ -1,4 +1,4 @@
-import { CoordinateAveragingSession } from '../src/script';
+import { CoordinateAveragingSession } from '../src/core';
 
 describe('CoordinateAveragingSession', () => {
 	test('should seed the session with the first sample', () => {
