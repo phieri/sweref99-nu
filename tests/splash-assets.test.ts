@@ -49,6 +49,7 @@ describe('iPhone startup images', () => {
 
 	it('includes all linked images in the icon build', () => {
 		const commands = execFileSync('make', ['-n', '-B', 'icons'], { encoding: 'utf8' });
+		expect(commands).not.toContain('splash-iphone');
 		for (const profile of profiles) {
 			for (const orientation of ['portrait', 'landscape']) {
 				expect(commands).toContain(`_site/images/splash-${profile}-${orientation}.png`);
