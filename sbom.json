@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.4",
-  "serialNumber": "urn:uuid:5bc8fa2d-a89e-414f-a285-99d100cf6ef3",
-  "version": 5,
+  "serialNumber": "urn:uuid:8b986227-69c2-42ea-a646-8ccf66fe1ab3",
+  "version": 6,
   "metadata": {
-    "timestamp": "2026-12-17T18:53:00Z",
+    "timestamp": "2026-12-24T21:43:57Z",
     "tools": [
       {
         "name": "manual",
@@ -73,9 +73,9 @@
     },
     {
       "type": "library",
-      "bom-ref": "typescript-7.0.2",
+      "bom-ref": "typescript-7.1.2",
       "name": "TypeScript",
-      "version": "7.0.2",
+      "version": "7.1.2",
       "description": "TypeScript compiler",
       "scope": "optional",
       "licenses": [
@@ -250,7 +250,7 @@
       "ref": "sweref99-nu",
       "dependsOn": [
         "proj4js-2.23.0",
-        "typescript-7.0.2",
+        "typescript-7.1.2",
         "babel-core-8.1.8",
         "babel-preset-env-8.1.5",
         "babel-preset-typescript-8.1.8",
