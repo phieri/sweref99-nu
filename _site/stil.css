@@ -116,34 +116,26 @@ pre {
 }
 
 #details-sweref .coords {
-	font-size: clamp(2rem, 9vw, 2.75rem);
+	font-size: clamp(1.75rem, 9vw, 2.75rem);
 	font-weight: 650;
 	line-height: 1.2;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.coordinate-up,
-	.coordinate-down {
-		display: inline-block;
-	}
+.coordinate-change-caption {
+	margin: 0 0 0.25rem;
+	font-size: 0.875rem;
+}
 
-	.coordinate-up {
-		animation: coordinate-up 0.45s ease-out;
-	}
+.coordinate-row {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	column-gap: 0.5rem;
+}
 
-	.coordinate-down {
-		animation: coordinate-down 0.45s ease-out;
-	}
-
-	@keyframes coordinate-up {
-		from { transform: translateY(0.3em); opacity: 0.5; }
-		to { transform: translateY(0); opacity: 1; }
-	}
-
-	@keyframes coordinate-down {
-		from { transform: translateY(-0.3em); opacity: 0.5; }
-		to { transform: translateY(0); opacity: 1; }
-	}
+.coordinate-change {
+	font-size: 0.875rem;
+	white-space: nowrap;
 }
 
 .posmeta {

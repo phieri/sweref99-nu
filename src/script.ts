@@ -258,54 +258,14 @@ function setAveragingButtonIcon(button: HTMLElement | null, isActive: boolean): 
 	button.setAttribute('title', label);
 }
 
-function updateProjectedCoordinate(element: HTMLElement | null, text: string, previous: number | null, value: number): void {
-	if (!element) return;
-
-	const oldText = element.textContent ?? '';
-	if (oldText === text) return;
-
-	const oldNumber = oldText.match(/-?\d+(?:,\d+)?/u)?.[0];
-	const newMatch = text.match(/-?\d+(?:,\d+)?/u);
-	if (previous === null || previous === value || !oldNumber || !newMatch || newMatch.index === undefined) {
+function updateProjectedCoordinate(element: HTMLElement | null, change: HTMLElement | null, text: string, previous: number | null, value: number): void {
+	if (element && element.textContent !== text) {
 		element.textContent = text;
-		return;
 	}
-
-	const [oldInteger, oldFraction = ''] = oldNumber.replace('-', '').split(',');
-	const [newInteger, newFraction = ''] = newMatch[0].replace('-', '').split(',');
-	const numberStart = newMatch.index;
-	const integerStart = numberStart + (newMatch[0].startsWith('-') ? 1 : 0);
-	const fractionStart = integerStart + newInteger.length + 1;
-	const changed = (index: number): boolean => {
-		if (index >= integerStart && index < integerStart + newInteger.length) {
-			const digitFromRight = integerStart + newInteger.length - index;
-			return text[index] !== oldInteger[oldInteger.length - digitFromRight];
-		}
-		if (index >= fractionStart && index < fractionStart + newFraction.length) {
-			return text[index] !== oldFraction[index - fractionStart];
-		}
-		return false;
-	};
-
-	let first = -1;
-	let last = -1;
-	for (let index = 0; index < text.length; index++) {
-		if (!changed(index)) continue;
-		if (first < 0) first = index;
-		last = index;
+	const changeText = previous === null ? '' : value > previous ? '↑ högre' : value < previous ? '↓ lägre' : '– oförändrat';
+	if (change && change.textContent !== changeText) {
+		change.textContent = changeText;
 	}
-	if (first < 0) {
-		element.textContent = text;
-		return;
-	}
-
-	// Hela gruppen från första till sista ändrade siffran animeras åt samma håll
-	const span = document.createElement('span');
-	span.className = value > previous ? 'coordinate-up' : 'coordinate-down';
-	span.textContent = text.slice(first, last + 1);
-	const fragment = document.createDocumentFragment();
-	fragment.append(text.slice(0, first), span, text.slice(last + 1));
-	element.replaceChildren(fragment);
 }
 
 function formatValueWithUnit(value: number | string, unit: SpeedUnit): string {
@@ -903,6 +863,8 @@ type AppElementMap = {
 	timestamp: HTMLElement | null;
 	swerefn: HTMLElement | null;
 	swerefe: HTMLElement | null;
+	swerefnChange: HTMLElement | null;
+	swerefeChange: HTMLElement | null;
 	wgs84n: HTMLElement | null;
 	wgs84e: HTMLElement | null;
 	posbtn: HTMLElement | null;
@@ -924,6 +886,8 @@ function getAppElementMap(): AppElementMap {
 		timestamp: getElementById('timestamp'),
 		swerefn: getElementById('sweref-n'),
 		swerefe: getElementById('sweref-e'),
+		swerefnChange: getElementById('sweref-n-change'),
+		swerefeChange: getElementById('sweref-e-change'),
 		wgs84n: getElementById('wgs84-n'),
 		wgs84e: getElementById('wgs84-e'),
 		posbtn: getElementById('pos-btn'),
@@ -1166,11 +1130,11 @@ class UIHelper {
 	 * Updates coordinate displays for both SWEREF 99 and WGS84
 	 */
 	updateCoordinates(sweref: SwerefCoordinates, lat: number, lon: number, projectedFractionDigits: number = 0): void {
-		const { swerefn, swerefe, wgs84n, wgs84e } = this.elements;
+		const { swerefn, swerefe, swerefnChange, swerefeChange, wgs84n, wgs84e } = this.elements;
 
 		if (!Number.isFinite(sweref.northing) || !Number.isFinite(sweref.easting)) {
 			console.warn("SWEREF 99 coordinates unavailable for position:", { lat, lon });
-			this.previousProjectedCoordinates = null;
+			this.resetProjectedChanges();
 			setElementText(swerefn, UI_TEXT.NOT_AVAILABLE);
 			setElementText(swerefe, UI_TEXT.NOT_AVAILABLE);
 		} else {
@@ -1181,13 +1145,19 @@ class UIHelper {
 				northing: displayedValue(sweref.northing),
 				easting: displayedValue(sweref.easting)
 			};
-			updateProjectedCoordinate(swerefn, formatProjectedCoordinate('N', sweref.northing, 1, projectedFractionDigits), this.previousProjectedCoordinates?.northing ?? null, displayed.northing);
-			updateProjectedCoordinate(swerefe, formatProjectedCoordinate('E', sweref.easting, 2, projectedFractionDigits), this.previousProjectedCoordinates?.easting ?? null, displayed.easting);
+			updateProjectedCoordinate(swerefn, swerefnChange, formatProjectedCoordinate('N', sweref.northing, 1, projectedFractionDigits), this.previousProjectedCoordinates?.northing ?? null, displayed.northing);
+			updateProjectedCoordinate(swerefe, swerefeChange, formatProjectedCoordinate('E', sweref.easting, 2, projectedFractionDigits), this.previousProjectedCoordinates?.easting ?? null, displayed.easting);
 			this.previousProjectedCoordinates = displayed;
 		}
 
 		setElementText(wgs84n, isValidLatitude(lat) ? formatWgs84Coordinate('N', lat) : UI_TEXT.NOT_AVAILABLE);
 		setElementText(wgs84e, isValidLongitude(lon) ? formatWgs84Coordinate('E', lon) : UI_TEXT.NOT_AVAILABLE);
+	}
+
+	resetProjectedChanges(): void {
+		this.previousProjectedCoordinates = null;
+		setElementText(this.elements.swerefnChange, '');
+		setElementText(this.elements.swerefeChange, '');
 	}
 
 	updateAveragingMetadata(metadata: AveragingMetadata | null): void {
@@ -1456,6 +1426,7 @@ function stopGeolocationWatch(): void {
 	}
 	clearSpinnerTimeout();
 	uiHelper.setLoadingState(false);
+	uiHelper.resetProjectedChanges();
 }
 
 // ============================================================================

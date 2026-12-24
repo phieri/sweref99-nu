@@ -194,7 +194,9 @@ export function renderApplicationShell(options: {
 		<div id="timestamp">--:--:--</div>
 		<div id="avg-meta" hidden></div>
 		<div id="sweref-n"></div>
+		<div id="sweref-n-change"></div>
 		<div id="sweref-e"></div>
+		<div id="sweref-e-change"></div>
 		<div id="wgs84-n"></div>
 		<div id="wgs84-e"></div>
 		<button id="pos-btn" type="button" disabled aria-label="Starta positionering">
