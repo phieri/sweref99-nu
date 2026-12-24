@@ -1,4 +1,4 @@
-import { ScreenWakeLockManager } from '../src/script';
+import { ScreenWakeLockManager } from '../src/core';
 
 interface WakeLockSentinelLike extends EventTarget {
 	released?: boolean;

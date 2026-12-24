@@ -2,44 +2,23 @@
 // TYPE DEFINITIONS AND INTERFACES
 // ============================================================================
 
-declare const proj4: typeof import('proj4');
-
-/**
- * Represents coordinates in the SWEREF 99 TM coordinate system
- */
-interface SwerefCoordinates {
-	northing: number;
-	easting: number;
-}
-
-interface PositionSnapshot {
-	sweref: SwerefCoordinates;
-	lat: number;
-	lon: number;
-	timestamp: number;
-}
-
-interface AveragingMetadata {
-	sampleCount: number;
-	durationMs: number;
-}
-
-interface WakeLockSentinelLike extends EventTarget {
-	released?: boolean;
-	release(): Promise<void>;
-}
-
-interface WakeLockLike {
-	request(type: 'screen'): Promise<WakeLockSentinelLike>;
-}
-
-/**
- * Represents the correction needed for ITRF to ETRS89 continental drift
- */
-interface Itrf2Etrs89Correction {
-	dn: number; // North correction in meters
-	de: number; // East correction in meters
-}
+import {
+	CoordinateAveragingSession as CoreAveragingSession,
+	ScreenWakeLockManager as CoreScreenWakeLockManager,
+	wgs84ToSweref99tm
+} from './core.js';
+import type {
+	AveragingMetadata,
+	PositionSnapshot,
+	SwerefCoordinates
+} from './core.js';
+import {
+	ACCURACY_THRESHOLD_METERS,
+	SPEED_THRESHOLD_MS,
+	isInSweden,
+	isValidLatitude,
+	isValidLongitude
+} from './core.js';
 
 /**
  * Speed unit types for display
@@ -51,71 +30,10 @@ type SpeedUnit = 'm/s' | 'km/h' | 'mph';
 // ============================================================================
 
 /**
- * Geographic bounds for Sweden
- * Used to validate if coordinates are within Swedish territory
- */
-const SWEDEN_BOUNDS = {
-	MIN_LATITUDE: 55,
-	MAX_LATITUDE: 69,
-	MIN_LONGITUDE: 10,
-	MAX_LONGITUDE: 24
-} as const;
-
-/**
- * Position accuracy threshold (meters)
- * Smartphone GNSS typically achieves 3-5m accuracy in optimal conditions and 10-20m in real-world
- * scenarios with signal obstructions. SWEREF 99 transformation accuracy is within 1m.
- * A 5m threshold represents typical optimal smartphone GNSS accuracy and is appropriate for
- * general navigation and coordinate display purposes.
- * Sources: Smartphone GNSS research (Link et al., 2025; DXOMark GNSS testing)
- */
-const ACCURACY_THRESHOLD_METERS: number = 5;
-
-/**
- * Speed threshold (m/s) for distinguishing stationary/walking from faster movement
- * Typical pedestrian walking speed ranges from 1.1-1.4 m/s (4-5 km/h). GNSS positioning
- * when stationary can show spurious movement due to signal noise. A threshold of 1.4 m/s
- * corresponds to the upper end of normal walking speed and effectively distinguishes
- * between pedestrian movement and faster travel (cycling, driving, etc.).
- * Sources: Pedestrian speed analysis (MDPI Sustainability, 2024); GNSS accuracy studies
- */
-const SPEED_THRESHOLD_MS: number = 1.4;
-
-/**
  * Delay before showing loading spinner (milliseconds)
  * Prevents UI flicker for fast position updates
  */
 const SPINNER_DELAY_MS: number = 5000;
-
-/**
- * ETRS89 and SWEREF 99 epoch constants
- * Used for calculating continental drift correction
- */
-const ETRS89_EPOCH: number = 1989.0;
-const SWEREF99_EPOCH: number = 1999.5;
-
-/**
- * European plate velocity parameters
- * 
- * The European tectonic plate moves approximately 2.5 cm/year relative to ITRF
- * in a northeast direction (approximately 25° from north). This causes a 
- * time-dependent difference between WGS84 (realized via ITRF) and SWEREF 99
- * (ETRS89 fixed at epoch 1999.5).
- * 
- * These values are used to calculate drift correction between the moving ITRF
- * frame (used by GNSS/WGS84) and the fixed ETRS89 frame (used by SWEREF 99).
- * 
- * Values verified against:
- * - EUREF Technical Notes on European plate motion
- * - Lantmäteriet technical documentation on SWEREF 99
- * 
- * @see SWEREF99-DEFINITION.md - Section "Continental Drift Correction"
- * @see http://www.euref.eu/ - European Reference Frame
- */
-const PLATE_VELOCITY = {
-	METERS_PER_YEAR: 0.025, // 2.5 cm/år
-	AZIMUTH_DEGREES: 25 // grader från norr, öster är positiv
-} as const;
 
 /**
  * Geolocation API options
@@ -188,44 +106,9 @@ const AVERAGING_FRACTION_DIGITS = 2;
 const NON_BREAKING_SPACE = '\u00A0';
 const DECIMAL_SEPARATOR_PATTERN = /\./g;
 const SPEED_UNIT_PATTERN = /(m\/s|km\/h|mph)$/u;
-const WGS84_PROJECTION = 'EPSG:4326';
-const SWEREF99_PROJECTION = 'EPSG:3006';
-const SWEREF99_TM_PROJ_DEFINITION = '+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs';
-
 // ============================================================================
 // UTILITY FUNCTIONS
 // ============================================================================
-
-function isValidLatitude(latitude: number): boolean {
-	return Number.isFinite(latitude) && latitude >= -90 && latitude <= 90;
-}
-
-function isValidLongitude(longitude: number): boolean {
-	return Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
-}
-
-function formatCoordinateValue(value: number): number | string {
-	return Number.isFinite(value) ? value : 'ogiltigt';
-}
-
-/**
- * Checks if a position is within Swedish territory
- * @param pos - GeolocationPosition to check
- * @returns true if position is within Sweden's approximate bounds
- */
-function isInSweden(pos: GeolocationPosition): boolean {
-	const { latitude, longitude } = pos.coords;
-	if (!isValidLatitude(latitude) || !isValidLongitude(longitude)) {
-		return false;
-	}
-
-	return (
-		latitude >= SWEDEN_BOUNDS.MIN_LATITUDE &&
-		latitude <= SWEDEN_BOUNDS.MAX_LATITUDE &&
-		longitude >= SWEDEN_BOUNDS.MIN_LONGITUDE &&
-		longitude <= SWEDEN_BOUNDS.MAX_LONGITUDE
-	);
-}
 
 /**
  * Convert speed from m/s to the specified unit
@@ -671,321 +554,12 @@ function saveSpeedUnit(unit: SpeedUnit): void {
 	setStoredItem(SPEED_UNIT_STORAGE_KEY, unit);
 }
 
-/**
- * CoordinateAveragingSession accumulates SWEREF 99 samples and exposes a running average.
- * The session is intentionally resettable so the user can stop averaging and return to
- * live coordinates without restarting the app.
- */
-export class CoordinateAveragingSession {
-	private active = false;
-	private sampleCount = 0;
-	private northingSum = 0;
-	private eastingSum = 0;
-	private firstSampleTimestamp: number | null = null;
-	private latestSampleTimestamp: number | null = null;
-
-	isActive(): boolean {
-		return this.active;
-	}
-
-	start(initialSample: SwerefCoordinates, initialTimestamp: number): SwerefCoordinates {
-		this.sampleCount = 0;
-		this.northingSum = 0;
-		this.eastingSum = 0;
-		this.firstSampleTimestamp = null;
-		this.latestSampleTimestamp = null;
-		this.active = true;
-
-		if (
-			!Number.isFinite(initialSample.northing) ||
-			!Number.isFinite(initialSample.easting) ||
-			!Number.isFinite(initialTimestamp)
-		) {
-			this.active = false;
-			return { northing: Number.NaN, easting: Number.NaN };
-		}
-
-		return this.addSample(initialSample, initialTimestamp) ?? initialSample;
-	}
-
-	addSample(sample: SwerefCoordinates, timestamp: number): SwerefCoordinates | null {
-		if (
-			!this.active ||
-			!Number.isFinite(sample.northing) ||
-			!Number.isFinite(sample.easting) ||
-			!Number.isFinite(timestamp)
-		) {
-			return null;
-		}
-
-		if (this.sampleCount === 0) {
-			this.firstSampleTimestamp = timestamp;
-		}
-
-		this.sampleCount += 1;
-		this.northingSum += sample.northing;
-		this.eastingSum += sample.easting;
-		this.latestSampleTimestamp = this.latestSampleTimestamp === null
-			? timestamp
-			: Math.max(this.latestSampleTimestamp, timestamp);
-		return this.getAverage();
-	}
-
-	getAverage(): SwerefCoordinates | null {
-		if (this.sampleCount === 0) {
-			return null;
-		}
-
-		return {
-			northing: this.northingSum / this.sampleCount,
-			easting: this.eastingSum / this.sampleCount
-		};
-	}
-
-	getMetadata(): AveragingMetadata | null {
-		if (
-			this.sampleCount === 0 ||
-			this.firstSampleTimestamp === null ||
-			this.latestSampleTimestamp === null
-		) {
-			return null;
-		}
-
-		return {
-			sampleCount: this.sampleCount,
-			durationMs: Math.max(0, this.latestSampleTimestamp - this.firstSampleTimestamp)
-		};
-	}
-
-	stop(): void {
-		this.active = false;
-		this.sampleCount = 0;
-		this.northingSum = 0;
-		this.eastingSum = 0;
-		this.firstSampleTimestamp = null;
-		this.latestSampleTimestamp = null;
-	}
-}
-
-export class ScreenWakeLockManager {
-	private sentinel: WakeLockSentinelLike | null = null;
-	private inFlight = false;
-	private cancelPending = false;
-	private readonly wakeLock: WakeLockLike | undefined;
-	private readonly isHidden: () => boolean;
-
-	constructor(
-		wakeLock?: WakeLockLike,
-		isHidden?: () => boolean
-	) {
-		this.wakeLock = wakeLock ?? (hasBrowserDom() ? (navigator as Navigator & { wakeLock?: WakeLockLike }).wakeLock : undefined);
-		this.isHidden = isHidden ?? (() => hasBrowserDom() && document.hidden);
-	}
-
-	async request(): Promise<void> {
-		if (this.isHidden() || !this.wakeLock) {
-			return;
-		}
-
-		if (this.sentinel && this.sentinel.released !== true) {
-			return;
-		}
-
-		if (this.inFlight) {
-			return;
-		}
-
-		this.inFlight = true;
-		try {
-			const sentinel = await this.wakeLock.request('screen');
-			if (this.cancelPending) {
-				this.cancelPending = false;
-				try {
-					await sentinel.release();
-				} catch {
-					// Ignore errors when releasing a cancelled in-flight sentinel
-				}
-			} else {
-				sentinel.addEventListener('release', () => {
-					if (this.sentinel === sentinel) {
-						this.sentinel = null;
-					}
-				});
-				this.sentinel = sentinel;
-			}
-		} catch (error) {
-			this.cancelPending = false;
-			console.warn('Kunde inte hålla skärmen tänd:', error);
-		} finally {
-			this.inFlight = false;
-		}
-	}
-
-	async release(): Promise<void> {
-		if (this.inFlight) {
-			this.cancelPending = true;
-			return;
-		}
-
-		if (!this.sentinel) {
-			return;
-		}
-
-		const sentinel = this.sentinel;
-		this.sentinel = null;
-		try {
-			await sentinel.release();
-		} catch (error) {
-			console.warn('Kunde inte släppa wake lock:', error);
-		}
-	}
-}
-
-/**
- * Beräkna tidskorrigering för ITRF/ETRS89-drift
- * 
- * WGS84 (realiserat via ITRF) och SWEREF 99 (ETRS89 epoch 1999.5) 
- * skiljer sig med tiden pga. kontinentaldrift i Europa.
- * Denna beräkning görs en gång vid appstart.
- * 
- * @returns Correction values for northing and easting in meters
- */
-export function calculateItrf2Etrs89Correction(): Itrf2Etrs89Correction {
-	// Beräkna aktuellt år (decimalår)
-	const now = new Date();
-	const yearStart = new Date(now.getFullYear(), 0, 1);
-	const yearEnd = new Date(now.getFullYear() + 1, 0, 1);
-	const yearFraction: number = (now.getTime() - yearStart.getTime()) / (yearEnd.getTime() - yearStart.getTime());
-	const currentEpoch: number = now.getFullYear() + yearFraction;
-	
-	// Tid sedan ETRS89 fixerades
-	const yearsSinceEtrs89: number = currentEpoch - ETRS89_EPOCH;
-	
-	// Konvertera till nord- och östkomponenter
-	const azimuthRad: number = (PLATE_VELOCITY.AZIMUTH_DEGREES * Math.PI) / 180;
-	const northVelocity: number = PLATE_VELOCITY.METERS_PER_YEAR * Math.cos(azimuthRad);
-	const eastVelocity: number = PLATE_VELOCITY.METERS_PER_YEAR * Math.sin(azimuthRad);
-	
-	// Total förskjutning sedan ETRS89 epoch
-	const totalNorthShift: number = northVelocity * yearsSinceEtrs89;
-	const totalEastShift: number = eastVelocity * yearsSinceEtrs89;
-	
-	return {
-		dn: totalNorthShift,
-		de: totalEastShift
-	};
-}
-
-// Beräkna korrigeringen en gång vid appstart
-const itrf2Etrs89Correction: Itrf2Etrs89Correction = calculateItrf2Etrs89Correction();
-let isSwerefProjectionDefined = false;
-
-/**
- * Ensures the SWEREF 99 projection definition is registered before transforms run.
- * @returns true when proj4 is ready to transform coordinates
- */
-function ensureSwerefProjection(): boolean {
-	if (typeof proj4 === 'undefined') {
-		console.warn("SWEREF 99 transformation not available - ensure proj4.js loads before script.js");
-		return false;
-	}
-
-	if (isSwerefProjectionDefined) {
-		return true;
-	}
-
-	try {
-		const definitionExists = proj4.defs(SWEREF99_PROJECTION);
-		if (!definitionExists) {
-			proj4.defs(SWEREF99_PROJECTION, SWEREF99_TM_PROJ_DEFINITION);
-		}
-
-		isSwerefProjectionDefined = true;
-		return true;
-	} catch (error) {
-		console.warn('SWEREF 99-projektion kunde inte registreras:', error);
-		return false;
-	}
-}
-
-/**
- * Transforms WGS84 coordinates to SWEREF 99 TM using PROJ4JS
- * 
- * SWEREF 99 TM (EPSG:3006) is the Swedish national coordinate reference system
- * based on ETRS89 at epoch 1999.5. It uses a Transverse Mercator projection
- * covering all of Sweden with a single zone (UTM zone 33, central meridian 15°E).
- * 
- * @param lat - Latitude in WGS84 decimal degrees
- * @param lon - Longitude in WGS84 decimal degrees
- * @returns SWEREF 99 TM coordinates with ITRF/ETRS89 drift correction applied
- * 
- * @see SWEREF99-DEFINITION.md for complete verification and references
- * @see https://epsg.io/3006 - Official EPSG registry entry
- * @see https://www.lantmateriet.se - Lantmäteriet (Swedish mapping authority)
- */
-export function wgs84_to_sweref99tm(lat: number, lon: number): SwerefCoordinates {
-	try {
-		if (!isValidLatitude(lat) || !isValidLongitude(lon)) {
-			const displayLatitude = formatCoordinateValue(lat);
-			const displayLongitude = formatCoordinateValue(lon);
-			console.warn(`Avböjer ogiltig koordinattransformation för lat=${displayLatitude}, lon=${displayLongitude}`);
-			return { northing: Number.NaN, easting: Number.NaN };
-		}
-
-		if (!ensureSwerefProjection()) {
-			return { northing: Number.NaN, easting: Number.NaN };
-		}
-
-		// WGS84 is built-in as 'EPSG:4326'
-		// 
-		// SWEREF 99 TM (EPSG:3006) PROJ Definition
-		// =========================================
-		// This definition has been verified against official sources:
-		// - EPSG Registry (https://epsg.io/3006)
-		// - Lantmäteriet official documentation
-		// - SpatialReference.org (https://spatialreference.org/ref/epsg/3006/)
-		// 
-		// Parameter breakdown:
-		// +proj=utm          : Universal Transverse Mercator projection
-		// +zone=33           : UTM zone 33 (central meridian 15°E, covers Sweden)
-		// +ellps=GRS80       : Geodetic Reference System 1980 ellipsoid
-		// +towgs84=0,0,0,... : Zero transformation (ETRS89 ≈ WGS84 at epoch level)
-		// +units=m           : Coordinates in meters
-		// +no_defs           : Don't use proj_def.dat defaults
-		// +type=crs          : Modern PROJ convention for CRS definition
-		// 
-		// See SWEREF99-DEFINITION.md for complete verification documentation
-		// Transform coordinates using proj4
-		// Input: [longitude, latitude] in WGS84 (EPSG:4326)
-		// Output: [easting, northing] in SWEREF 99 TM (EPSG:3006)
-		const result = proj4(WGS84_PROJECTION, SWEREF99_PROJECTION, [lon, lat]);
-
-		if (!Array.isArray(result) || result.length < 2) {
-			console.warn(`Invalid coordinate transformation shape for lat=${lat}, lon=${lon}:`, result);
-			return { northing: Number.NaN, easting: Number.NaN };
-		}
-
-		let easting: number = result[0];
-		let northing: number = result[1];
-
-		// Applicera tidskorrigering för ITRF->ETRS89 drift
-		// Detta kompenserar för att WGS84 (ITRF-realisering) och SWEREF 99 (ETRS89)
-		// skiljer sig åt och att skillnaden ökar med tiden
-		northing += itrf2Etrs89Correction.dn;
-		easting += itrf2Etrs89Correction.de;
-
-		// Validate the result
-		if (!Number.isFinite(northing) || !Number.isFinite(easting)) {
-			console.warn(`Invalid coordinate transformation result for lat=${lat}, lon=${lon}:`, { northing, easting });
-			return { northing: Number.NaN, easting: Number.NaN };
-		}
-
-		return { northing, easting };
-	} catch (error) {
-		console.error("Error in coordinate transformation:", error);
-		return { northing: Number.NaN, easting: Number.NaN };
-	}
-}
+export {
+	CoordinateAveragingSession,
+	ScreenWakeLockManager,
+	calculateItrf2Etrs89Correction,
+	wgs84ToSweref99tm as wgs84_to_sweref99tm
+} from './core.js';
 
 // ============================================================================
 // DOM ELEMENTS AND UI REFERENCES
@@ -1465,8 +1039,8 @@ let reportedTransformationFailure = false;
 let currentSpeed: number | null = null;
 let latestPosition: PositionSnapshot | null = null;
 let preservedAveragingMetadata: AveragingMetadata | null = null;
-const averagingSession = new CoordinateAveragingSession();
-const screenWakeLock = new ScreenWakeLockManager();
+const averagingSession = new CoreAveragingSession();
+const screenWakeLock = new CoreScreenWakeLockManager();
 
 function hasValidSwerefPosition(position: PositionSnapshot | null): position is PositionSnapshot {
 	return position !== null &&
@@ -1617,7 +1191,7 @@ function handlePositionSuccess(position: GeolocationPosition): void {
 	uiHelper.updateSpeed(currentSpeed, SPEED_THRESHOLD_MS);
 	uiHelper.updateTimestamp(position.timestamp);
 
-	const sweref = wgs84_to_sweref99tm(position.coords.latitude, position.coords.longitude);
+	const sweref = wgs84ToSweref99tm(position.coords.latitude, position.coords.longitude);
 	const isValidSweref = Number.isFinite(sweref.northing) && Number.isFinite(sweref.easting);
 	if (!isValidSweref && !reportedTransformationFailure) {
 		showNotification(UI_TEXT.ERROR_TRANSFORMATION, NOTIFICATION_DURATION.ERROR, UI_TEXT.ERROR_TRANSFORMATION_TITLE);
