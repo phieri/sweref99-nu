@@ -113,7 +113,7 @@ describe('coordinate formatting integration', () => {
 		expect(northing?.length).toBe(easting?.length);
 	});
 
-	it('animates displayed coordinate changes independently and resets after an invalid reading', async () => {
+	it('shows each coordinate change and resets comparisons after invalid readings and stopping', async () => {
 		renderApplicationShell();
 		const geolocation = installGeolocationHarness();
 		const projection = installProj4Mock(() => [670000, 6580000]);
@@ -122,42 +122,54 @@ describe('coordinate formatting integration', () => {
 
 		const northing = getRequiredElement('sweref-n', HTMLDivElement);
 		const easting = getRequiredElement('sweref-e', HTMLDivElement);
+		const northingChange = getRequiredElement('sweref-n-change', HTMLDivElement);
+		const eastingChange = getRequiredElement('sweref-e-change', HTMLDivElement);
 		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		getRequiredElement('pos-btn', HTMLButtonElement).click();
 
 		emitPosition();
-		expect(northing.querySelector('span')).toBeNull();
-		expect(easting.querySelector('span')).toBeNull();
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
 
 		projection.transform.mockReturnValue([669998, 6580002]);
 		emitPosition();
 		expect(northing.textContent).toBe('N\u00A06580003');
-		expect(northing.querySelector('.coordinate-up')?.textContent).toBe('3');
+		expect(northingChange.textContent).toBe('↑ högre');
 		expect(easting.textContent).toBe('E\u00A0\u00A0669998');
-		expect(easting.querySelector('.coordinate-down')?.textContent).toBe('69998');
+		expect(eastingChange.textContent).toBe('↓ lägre');
 
-		const unchangedAnimation = northing.querySelector('.coordinate-up');
 		emitPosition();
-		expect(northing.querySelector('.coordinate-up')).toBe(unchangedAnimation);
+		expect(northingChange.textContent).toBe('– oförändrat');
+		expect(eastingChange.textContent).toBe('– oförändrat');
 		projection.transform.mockReturnValue([669999, 6590004]);
 		emitPosition();
-		expect(Array.from(northing.querySelectorAll('.coordinate-up'), span => span.textContent)).toEqual(['90005']);
-		expect(easting.querySelector('.coordinate-up')?.textContent).toBe('9');
-		expect(easting.querySelector('.coordinate-down')).toBeNull();
+		expect(northingChange.textContent).toBe('↑ högre');
+		expect(eastingChange.textContent).toBe('↑ högre');
 
 		projection.transform.mockReturnValue([670000, 6580002]);
 		emitPosition();
-		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['80003']);
-		expect(northing.querySelector('.coordinate-up')).toBeNull();
+		expect(northingChange.textContent).toBe('↓ lägre');
 
 		projection.transform.mockReturnValue([Number.NaN, Number.NaN]);
 		emitPosition();
-		expect(northing.querySelector('span')).toBeNull();
-		expect(easting.querySelector('span')).toBeNull();
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
 		projection.transform.mockReturnValue([670000, 6580000]);
 		emitPosition();
-		expect(northing.querySelector('span')).toBeNull();
-		expect(easting.querySelector('span')).toBeNull();
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
+		projection.transform.mockReturnValue([670001, 6580001]);
+		emitPosition();
+		expect(northingChange.textContent).toBe('↑ högre');
+
+		getRequiredElement('stop-btn', HTMLButtonElement).click();
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
+		getRequiredElement('pos-btn', HTMLButtonElement).click();
+		projection.transform.mockReturnValue([670002, 6580002]);
+		emitPosition();
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
 	});
 
 	it('compares rounded values when entering and updating an averaging session', async () => {
@@ -167,30 +179,29 @@ describe('coordinate formatting integration', () => {
 		await loadApplicationModule();
 
 		const northing = getRequiredElement('sweref-n', HTMLDivElement);
+		const northingChange = getRequiredElement('sweref-n-change', HTMLDivElement);
 		const emitPosition = () => geolocation.emitPosition(createMockPosition({ latitude: 59.33, longitude: 18.07 }));
 		getRequiredElement('pos-btn', HTMLButtonElement).click();
 		emitPosition();
 		projection.transform.mockReturnValue([670000, 6580000.001]);
 		emitPosition();
-		expect(northing.querySelector('span')).toBeNull();
+		expect(northingChange.textContent).toBe('– oförändrat');
 
 		getRequiredElement('avg-btn', HTMLButtonElement).click();
-		expect(Array.from(northing.querySelectorAll('.coordinate-down'), span => span.textContent)).toEqual(['0,85']);
+		expect(northingChange.textContent).toBe('↓ lägre');
 		const displayedBefore = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		projection.transform.mockReturnValue([670000, 6580001]);
 		emitPosition();
 		const displayedAfter = Number(northing.textContent?.replace(/[^\d,-]/gu, '').replace(',', '.'));
 		expect(displayedAfter).toBeGreaterThan(displayedBefore);
-		expect(northing.querySelector('.coordinate-up')).not.toBeNull();
+		expect(northingChange.textContent).toBe('↑ högre');
 
 		projection.transform.mockReturnValue([670000, 6579990]);
 		emitPosition();
-		expect(northing.querySelector('.coordinate-down')).not.toBeNull();
-		expect(northing.querySelector('.coordinate-up')).toBeNull();
+		expect(northingChange.textContent).toBe('↓ lägre');
 		projection.transform.mockReturnValue([670000, 6580100]);
 		emitPosition();
-		expect(northing.querySelector('.coordinate-up')).not.toBeNull();
-		expect(northing.querySelector('.coordinate-down')).toBeNull();
+		expect(northingChange.textContent).toBe('↑ högre');
 	});
 
 	it('shows safe placeholders for invalid accuracy, speed, and timestamps', async () => {

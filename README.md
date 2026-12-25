@@ -4,7 +4,7 @@ PWA for showing current position in SWEREF 99 TM. Works offline after first visi
 
 ## Features
 - Shows GNSS-derived coordinates in SWEREF 99 TM format
-- Animates coordinate increases and decreases unless reduced motion is preferred
+- Shows whether each displayed coordinate is higher, lower, or unchanged compared with its previous displayed value, without relying on motion or color
 - Supports long-running averaging sessions for stationary measurements
 - Keeps the device screen awake during averaging when the browser supports Wake Lock
 - Offers optional, locally generated sound cues for positioning and averaging events

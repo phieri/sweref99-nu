@@ -89,8 +89,15 @@
 			</details>
 			<details id="details-sweref" open>
 				<summary>SWEREF 99 TM</summary>
-				<pre class="coords" id="sweref-n" aria-live="polite" aria-atomic="true">N</pre>
-				<pre class="coords" id="sweref-e" aria-live="polite" aria-atomic="true">E</pre>
+				<p class="coordinate-change-caption">Jämfört med föregående visat värde</p>
+				<div class="coordinate-row" aria-live="polite" aria-atomic="true">
+					<pre class="coords" id="sweref-n">N</pre>
+					<span class="coordinate-change" id="sweref-n-change"></span>
+				</div>
+				<div class="coordinate-row" aria-live="polite" aria-atomic="true">
+					<pre class="coords" id="sweref-e">E</pre>
+					<span class="coordinate-change" id="sweref-e-change"></span>
+				</div>
 			</details>
 			<details id="details-wgs84" class="secondary">
 				<summary>WGS 84</summary>
