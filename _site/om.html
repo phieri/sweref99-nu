@@ -27,14 +27,21 @@
 		<script type="module" src="script.js"></script>
 	</head>
 	<body>
-		<header class="container">
+		<header class="container help-header">
+			<nav class="help-actions" aria-label="Sidnavigering">
+				<a class="help-back" href="/" aria-label="Tillbaka till webbappen" title="Tillbaka till webbappen"><span aria-hidden="true">←</span></a>
+				<button id="share-app-btn" type="button" aria-label="Dela webbappen" title="Dela webbappen">
+					<span class="control-icon" data-share-icon="default" aria-hidden="true"></span>
+					<span class="control-icon" data-share-icon="apple" aria-hidden="true" hidden></span>
+					<span class="control-icon" data-share-icon="windows" aria-hidden="true" hidden></span>
+				</button>
+			</nav>
 			<h1>Om sweref99.nu</h1>
 		</header>
 		<main class="container">
 			<p>Webbapp som visar din nuvarande position i SWEREF&nbsp;99 TM-koordinater.</p>
-			<button id="share-app-btn" type="button">Dela webbappen</button>
 			<p id="share-app-status" role="status" hidden>Dela länken till webbappen: <a href="https://sweref99.nu/">https://sweref99.nu/</a></p>
-			<p>Delningsknappen ovan delar länken till webbappen, inte din position.</p>
+			<p>Delningsknappen högst upp delar länken till webbappen, inte din position.</p>
 			<p>Ingen platsinformation lämnar webbläsaren.</p>
 			<p>Appen fungerar offline efter första besöket genom lokal caching.</p>
 			<p>Med kopieringsknappen intill delningsknappen kan du kopiera de visade SWEREF 99-koordinaterna till urklipp när webbläsaren stöder det.</p>

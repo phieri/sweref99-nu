@@ -13,6 +13,30 @@ describe('sharing the webapp from the help page', () => {
 		document.body.innerHTML = '';
 	});
 
+	it('provides an accessible back link and icon-only share button in the header', () => {
+		const header = document.querySelector('header');
+		const back = header?.querySelector<HTMLAnchorElement>('.help-back');
+		const share = getRequiredElement('share-app-btn', HTMLButtonElement);
+		expect(back?.getAttribute('href')).toBe('/');
+		expect(back?.getAttribute('aria-label')).toBe('Tillbaka till webbappen');
+		expect(header?.contains(share)).toBe(true);
+		expect(share.getAttribute('aria-label')).toBe('Dela webbappen');
+		expect(share.textContent?.trim()).toBe('');
+		expect(share.querySelector('[data-share-icon="default"]')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it.each([
+		['iPhone', 'apple'],
+		['Windows', 'windows'],
+		['Android', 'default']
+	])('shows the platform share icon on %s', async (userAgent, expected) => {
+		jest.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+		await loadApplicationModule();
+		const icons = getRequiredElement('share-app-btn', HTMLButtonElement).querySelectorAll('[data-share-icon]:not([hidden])');
+		expect(icons).toHaveLength(1);
+		expect(icons[0].getAttribute('data-share-icon')).toBe(expected);
+	});
+
 	it('shares the app URL rather than a position', async () => {
 		const { share, canShare } = installShareSupport();
 		await loadApplicationModule();
