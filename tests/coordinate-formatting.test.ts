@@ -139,8 +139,8 @@ describe('coordinate formatting integration', () => {
 		expect(eastingChange.textContent).toBe('↓ lägre');
 
 		emitPosition();
-		expect(northingChange.textContent).toBe('– oförändrat');
-		expect(eastingChange.textContent).toBe('– oförändrat');
+		expect(northingChange.textContent).toBe('');
+		expect(eastingChange.textContent).toBe('');
 		projection.transform.mockReturnValue([669999, 6590004]);
 		emitPosition();
 		expect(northingChange.textContent).toBe('↑ högre');
@@ -185,7 +185,7 @@ describe('coordinate formatting integration', () => {
 		emitPosition();
 		projection.transform.mockReturnValue([670000, 6580000.001]);
 		emitPosition();
-		expect(northingChange.textContent).toBe('– oförändrat');
+		expect(northingChange.textContent).toBe('');
 
 		getRequiredElement('avg-btn', HTMLButtonElement).click();
 		expect(northingChange.textContent).toBe('↓ lägre');

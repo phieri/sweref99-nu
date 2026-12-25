@@ -148,7 +148,7 @@ function updateProjectedCoordinate(element: HTMLElement | null, change: HTMLElem
 	if (element && element.textContent !== text) {
 		element.textContent = text;
 	}
-	const changeText = previous === null ? '' : value > previous ? '↑ högre' : value < previous ? '↓ lägre' : '– oförändrat';
+	const changeText = previous === null ? '' : value > previous ? '↑ högre' : value < previous ? '↓ lägre' : '';
 	if (change && change.textContent !== changeText) {
 		change.textContent = changeText;
 	}
