@@ -61,9 +61,11 @@ describe('iPhone startup images', () => {
 		const dir = mkdtempSync(join(tmpdir(), 'splash-build-'));
 		try {
 			mkdirSync(join(dir, 'src'));
+			mkdirSync(join(dir, 'scripts'));
 			mkdirSync(join(dir, 'bin'));
 			copyFileSync('Makefile', join(dir, 'Makefile'));
 			copyFileSync('src/icon.svg', join(dir, 'src/icon.svg'));
+			copyFileSync('scripts/oklch-to-srgb.cjs', join(dir, 'scripts/oklch-to-srgb.cjs'));
 			writeFileSync(join(dir, 'bin/rsvg-convert'),
 				'#!/bin/sh\nfor last do :; done\n: > "$last"\n', { mode: 0o755 });
 			writeFileSync(join(dir, 'bin/convert'),
