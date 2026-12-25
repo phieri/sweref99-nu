@@ -59,6 +59,13 @@ header h1 {
 	text-decoration: none;
 }
 
+#share-app-btn {
+	border: 1px solid #003b5c;
+	border-radius: 0.4rem;
+	background: #005a8c;
+	color: #fff;
+}
+
 h2 {
 	margin: 1.5rem 0 0.5rem;
 	font-size: 1.3rem;
@@ -70,7 +77,7 @@ p, ul {
 }
 
 a {
-	color: LinkText;
+	color: #005a8c;
 }
 
 body > footer {
@@ -84,7 +91,7 @@ body > footer {
 	z-index: 1000;
 	padding: 0.75rem 1rem;
 	background: Canvas;
-	color: LinkText;
+	color: CanvasText;
 	border: 1px solid CanvasText;
 }
 
@@ -189,11 +196,6 @@ pre {
 	line-height: 1.2;
 }
 
-.coordinate-change-caption {
-	margin: 0 0 0.25rem;
-	font-size: 0.875rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
 	#pos-btn.first-visit-hint:not(:disabled) {
 		animation: start-hint 1.8s ease-in-out infinite;
@@ -248,6 +250,10 @@ pre {
 }
 
 @media (prefers-color-scheme: dark) {
+	a {
+		color: #8ab4f8;
+	}
+
 	.outofrange {
 		color: #ffb4ab;
 	}
@@ -288,18 +294,22 @@ button {
 }
 
 button:not(.secondary):not(:disabled) {
-	border-color: AccentColor;
-	background: AccentColor;
-	color: AccentColorText;
+	border-color: #003b5c;
+	background: #005a8c;
+	color: #fff;
 }
 
 button.secondary {
-	border-color: AccentColor;
-	background: color-mix(in srgb, Canvas 90%, AccentColor);
+	border-color: GrayText;
+	background: Canvas;
+	color: CanvasText;
 }
 
 button:disabled {
-	opacity: 0.65;
+	opacity: 1;
+	border-color: GrayText;
+	background: Canvas;
+	color: CanvasText;
 }
 
 button:disabled {
@@ -368,7 +378,7 @@ textarea:focus-visible {
 }
 
 #speed:hover {
-	opacity: 0.8;
+	text-decoration: underline;
 }
 
 dialog {
@@ -483,5 +493,19 @@ dialog p {
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	button:not(.secondary):not(:disabled) {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+
+	#share-app-btn {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
 	}
 }
