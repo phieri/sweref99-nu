@@ -9,6 +9,9 @@ module.exports = {
 	coverageDirectory: 'coverage',
 	coverageReporters: ['text', 'lcov', 'html'],
 	moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
+	moduleNameMapper: {
+		'^(\\.{1,2}/.*)\\.js$': '$1'
+	},
 	transform: {
 		'^.+\\.(ts|tsx)$': 'babel-jest'
 	},

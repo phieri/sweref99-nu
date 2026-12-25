@@ -199,25 +199,29 @@ export function renderApplicationShell(options: {
 		<div id="sweref-e-change"></div>
 		<div id="wgs84-n"></div>
 		<div id="wgs84-e"></div>
+		<div id="app-status" aria-live="polite"></div>
+		<button id="copy-sweref-btn" type="button" disabled></button>
+		<span id="copy-status" role="status" aria-live="polite"></span>
 		<button id="pos-btn" type="button" disabled aria-label="Starta positionering">
-			<svg class="control-icon"><path d="M8 5v14l11-7z"/></svg>
+			<span class="control-icon"></span>
 		</button>
 		<button id="avg-btn" type="button" disabled aria-label="Starta medelvärde">
-			<svg class="avg-play-icon"></svg>
-			<svg class="avg-pause-icon" hidden></svg>
+			<span class="avg-play-icon"></span>
+			<span class="avg-pause-icon" hidden></span>
+			<span class="avg-label">Starta medelvärde</span>
 		</button>
 		<button id="share-btn" type="button" disabled aria-label="Dela position">
-			<svg class="control-icon"></svg>
+			<span class="control-icon"></span>
 		</button>
-		<button id="stop-btn" type="button" disabled aria-label="Stoppa positionering">
-			<svg class="control-icon"></svg>
+		<button id="stop-btn" type="button" disabled aria-label="Pausa positionering">
+			<span class="control-icon"></span>
 		</button>
 		<dialog id="notification-dialog">
 			<div id="notification-header" hidden>
 				<span id="notification-title"></span>
 			</div>
 			<div id="notification-content"></div>
-			<svg><circle id="notification-countdown"></circle></svg>
+			<span id="notification-countdown"></span>
 		</dialog>
 		${detailsMarkup}
 	`;

@@ -24,15 +24,27 @@
 		
 		<!-- Stylesheets -->
 		<link rel="stylesheet" href="/stil.css">
+		<script type="module" src="script.js"></script>
 	</head>
 	<body>
-		<header class="container">
+		<header class="container help-header">
+			<nav class="help-actions" aria-label="Sidnavigering">
+				<a class="help-back" href="/" aria-label="Tillbaka till webbappen" title="Tillbaka till webbappen"><span aria-hidden="true">←</span></a>
+				<button id="share-app-btn" type="button" aria-label="Dela webbappen" title="Dela webbappen">
+					<span class="control-icon" data-share-icon="default" aria-hidden="true"></span>
+					<span class="control-icon" data-share-icon="apple" aria-hidden="true" hidden></span>
+					<span class="control-icon" data-share-icon="windows" aria-hidden="true" hidden></span>
+				</button>
+			</nav>
 			<h1>Om sweref99.nu</h1>
 		</header>
 		<main class="container">
 			<p>Webbapp som visar din nuvarande position i SWEREF&nbsp;99 TM-koordinater.</p>
+			<p id="share-app-status" role="status" hidden>Dela länken till webbappen: <a href="https://sweref99.nu/">https://sweref99.nu/</a></p>
+			<p>Delningsknappen högst upp delar länken till webbappen, inte din position.</p>
 			<p>Ingen platsinformation lämnar webbläsaren.</p>
 			<p>Appen fungerar offline efter första besöket genom lokal caching.</p>
+			<p>Med kopieringsknappen intill delningsknappen kan du kopiera de visade SWEREF 99-koordinaterna till urklipp när webbläsaren stöder det.</p>
 			<p>Du kan starta en medelvärdessession när enheten ligger stilla för att få ett stabilare SWEREF&nbsp;99-värde över tid.</p>
 			<p>Utveckling på <a href="https://github.com/phieri/sweref99-nu" hreflang="en-US" rel="noopener noreferrer">GitHub</a>.</p>
 			<p>Driften sponsras av <a href="https://www.wabbit.se/" rel="noopener noreferrer">Wabbit AB</a>.</p>
@@ -48,6 +60,9 @@
 			<h2>Medelvärdesbildning</h2>
 			<p>När du har fått en position kan du trycka på <strong>play-ikonen för medelvärde</strong>. Lägg då enheten stilla och låt sessionen fortsätta så länge du vill samla fler mätpunkter.</p>
 			<p>Under medelvärdessessionen visas nord- och östvärdena med två decimaler så att små förbättringar i medelvärdet blir synliga. Du ser också hur många prov som ingår i medelvärdet och hur länge sessionen har pågått. Om webbläsaren stödjer Wake Lock hålls skärmen dessutom tänd medan sessionen pågår. Tryck på <strong>pause-ikonen för medelvärde</strong> för att gå tillbaka till den löpande positionsvisningen, eller <strong>pause-ikonen för positionering</strong> för att avsluta positioneringen och behålla det senaste medelvärdet på skärmen.</p>
+			<p>När du delar en enskild position ingår dess uppskattade noggrannhet om den är tillgänglig. För medelvärden utelämnas den.</p>
+			<h2>Ljudsignaler</h2>
+			<p>Om webbläsaren stöder ljud kan du slå på ljudsignaler på startsidan. Varje giltig position ger en ljus signal vid en noggrannhet på högst 5 meter och en mörk signal vid sämre eller okänd noggrannhet. Signaler bekräftar också när positionering eller medelvärde stoppas eller medelvärde startas och varnar vid positionerings- och transformationsfel. Inställningen sparas på enheten. Ljud är av som standard och spelas inte när sidan är i bakgrunden. Ljud kan bero på enhetens volym och webbläsarens inställningar.</p>
 			<h2>Teknisk information</h2>
 			<p>Webbappen kompenserar för den tidsberoende skillnaden mellan WGS 84 och SWEREF 99. WGS 84 (som används av GNSS) är ett globalt referenssystem som uppdateras kontinuerligt, medan SWEREF 99 är baserat på ETRS89 som fixerades vid epoch 1989.0. På grund av kontinentaldrift rör sig den europeiska plattan cirka 2,5&nbsp;cm per år nordost relativt det globala referenssystemet.</p>
 			<p>Appen beräknar automatiskt denna korrigering baserat på aktuellt datum. Sedan ETRS89 fixerades 1989 har den totala förskjutningen vuxit till omkring 90&nbsp;cm (ca 83&nbsp;cm norrut och 39&nbsp;cm österut för år 2025).</p>

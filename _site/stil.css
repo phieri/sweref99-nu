@@ -35,6 +35,30 @@ header h1 {
 	line-height: 1.2;
 }
 
+.help-actions {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+
+.help-back,
+#share-app-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+}
+
+.help-back {
+	border: 1px solid GrayText;
+	border-radius: 0.4rem;
+	color: CanvasText;
+	font-size: 1.5rem;
+	text-decoration: none;
+}
+
 h2 {
 	margin: 1.5rem 0 0.5rem;
 	font-size: 1.3rem;
@@ -115,6 +139,50 @@ pre {
 	font-size: 1.1rem;
 }
 
+.copy-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	width: 100%;
+	height: 100%;
+}
+
+.copy-action {
+	position: relative;
+	min-width: 0;
+}
+
+#copy-status:not(:empty) {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 0.5rem);
+	z-index: 1;
+	padding: 0.4rem 0.65rem;
+	border: 1px solid GrayText;
+	border-radius: 0.4rem;
+	background: Canvas;
+	color: CanvasText;
+	white-space: nowrap;
+}
+
+.control-icon {
+	background: currentColor;
+	-webkit-mask: var(--icon) center / contain no-repeat;
+	mask: var(--icon) center / contain no-repeat;
+	forced-color-adjust: none;
+}
+
+.copy-icon { --icon: url("copy.svg"); }
+.play-icon { --icon: url("play.svg"); }
+.pause-icon { --icon: url("pause.svg"); }
+.avg-play-icon { --icon: url("avg-play.svg"); }
+.avg-pause-icon { --icon: url("avg-pause.svg"); }
+[data-share-icon="default"] { --icon: url("share.svg"); }
+[data-share-icon="apple"] { --icon: url("share-apple.svg"); }
+[data-share-icon="windows"] { --icon: url("share-windows.svg"); }
+
 #details-sweref .coords {
 	font-size: clamp(1.75rem, 9vw, 2.75rem);
 	font-weight: 650;
@@ -124,6 +192,17 @@ pre {
 .coordinate-change-caption {
 	margin: 0 0 0.25rem;
 	font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	#pos-btn.first-visit-hint:not(:disabled) {
+		animation: start-hint 1.8s ease-in-out infinite;
+	}
+
+	@keyframes start-hint {
+		0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, AccentColor 50%, transparent); }
+		50% { box-shadow: 0 0 0 0.3rem color-mix(in srgb, AccentColor 35%, transparent); }
+	}
 }
 
 .coordinate-row {
@@ -180,6 +259,24 @@ pre {
 	gap: 0.5rem;
 }
 
+.sound-setting {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 48px;
+	cursor: pointer;
+}
+
+.sound-setting[hidden] {
+	display: none;
+}
+
+.sound-setting input {
+	width: 1.25rem;
+	height: 1.25rem;
+	accent-color: AccentColor;
+}
+
 button {
 	font: inherit;
 	cursor: pointer;
@@ -209,7 +306,23 @@ button:disabled {
 	cursor: default;
 }
 
-.controls-row > button {
+.share-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.5rem;
+}
+
+.share-actions > button {
+	min-width: 0;
+	padding-inline: 0.75rem;
+}
+
+.controls-row > button,
+.share-actions > button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
 	width: 100%;
 }
 
@@ -217,8 +330,7 @@ button:disabled {
 	display: block;
 	width: 1.5rem;
 	height: 1.5rem;
-	margin-inline: auto;
-	fill: currentColor;
+	flex: none;
 }
 
 .control-icon[hidden] {
@@ -284,21 +396,28 @@ dialog p {
 	position: relative;
 }
 
-.countdown-svg {
+#notification-countdown {
 	position: absolute;
 	bottom: 0;
 	right: -1.5rem;
-	transform: rotate(-90deg);
-}
-
-#notification-countdown {
-	stroke: GrayText;
-	stroke-dasharray: 56.55;
+	width: 20px;
+	height: 20px;
+	background: GrayText;
+	-webkit-mask: url("countdown.svg") center / contain no-repeat;
+	mask: url("countdown.svg") center / contain no-repeat;
+	forced-color-adjust: none;
 }
 
 @keyframes countdown-shrink {
-	from { stroke-dashoffset: 0; }
-	to { stroke-dashoffset: 56.55; }
+	0% { clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 50%, 100% 100%, 50% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	12.5% { clip-path: polygon(50% 50%, 100% 0%, 100% 0%, 100% 50%, 100% 100%, 50% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	25% { clip-path: polygon(50% 50%, 100% 50%, 100% 50%, 100% 50%, 100% 100%, 50% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	37.5% { clip-path: polygon(50% 50%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 50% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	50% { clip-path: polygon(50% 50%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	62.5% { clip-path: polygon(50% 50%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 100%, 0% 50%, 0% 0%, 50% 0%); }
+	75% { clip-path: polygon(50% 50%, 0% 50%, 0% 50%, 0% 50%, 0% 50%, 0% 50%, 0% 50%, 0% 50%, 0% 0%, 50% 0%); }
+	87.5% { clip-path: polygon(50% 50%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 50% 0%); }
+	100% { clip-path: polygon(50% 50%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%); }
 }
 
 #timestamp::after {
