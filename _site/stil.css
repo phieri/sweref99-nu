@@ -60,10 +60,10 @@ header h1 {
 }
 
 #share-app-btn {
-	border: 1px solid #003b5c;
+	border: 1px solid oklch(33.71211% 0.079242 241.477);
 	border-radius: 0.4rem;
-	background: #005a8c;
-	color: #fff;
+	background: oklch(44.92749% 0.108767 243.060);
+	color: oklch(100% 0 0);
 }
 
 h2 {
@@ -77,7 +77,7 @@ p, ul {
 }
 
 a {
-	color: #005a8c;
+	color: oklch(44.92749% 0.108767 243.060);
 }
 
 body > footer {
@@ -202,8 +202,8 @@ pre {
 	}
 
 	@keyframes start-hint {
-		0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, AccentColor 50%, transparent); }
-		50% { box-shadow: 0 0 0 0.3rem color-mix(in srgb, AccentColor 35%, transparent); }
+		0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, AccentColor 50%, transparent); }
+		50% { box-shadow: 0 0 0 0.3rem color-mix(in oklch, AccentColor 35%, transparent); }
 	}
 }
 
@@ -246,16 +246,16 @@ pre {
 }
 
 .outofrange {
-	color: #a00000;
+	color: oklch(44.31839% 0.181862 29.234);
 }
 
 @media (prefers-color-scheme: dark) {
 	a {
-		color: #8ab4f8;
+		color: oklch(76.60912% 0.108306 259.793);
 	}
 
 	.outofrange {
-		color: #ffb4ab;
+		color: oklch(83.83036% 0.089085 26.757);
 	}
 }
 
@@ -294,9 +294,9 @@ button {
 }
 
 button:not(.secondary):not(:disabled) {
-	border-color: #003b5c;
-	background: #005a8c;
-	color: #fff;
+	border-color: oklch(33.71211% 0.079242 241.477);
+	background: oklch(44.92749% 0.108767 243.060);
+	color: oklch(100% 0 0);
 }
 
 button.secondary {
@@ -391,7 +391,7 @@ dialog {
 }
 
 dialog::backdrop {
-	background: rgb(0 0 0 / 0.4);
+	background: oklch(0% 0 0 / 40%);
 }
 
 dialog h3 {
@@ -468,7 +468,7 @@ dialog p {
 	background: Canvas;
 	border: 1px solid GrayText;
 	border-radius: 0.5rem;
-	box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+	box-shadow: 0 4px 16px oklch(0% 0 0 / 25%);
 }
 
 .install-banner[hidden] {

@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Background: Swedish flag blue (#006AA7) -->
-  <rect width="512" height="512" rx="115" fill="#006AA7"/>
+  <!-- Background: Swedish flag blue (OKLCH) -->
+  <rect width="512" height="512" rx="115" fill="oklch(50.57829% 0.125899 244.461)"/>
   
-  <!-- Location pin in Swedish flag yellow (#FECC00) -->
+  <!-- Location pin in Swedish flag yellow (OKLCH) -->
   <g>
     <!-- Pin shadow for depth (subtle) -->
-    <ellipse cx="260" cy="382" rx="65" ry="20" fill="#000000" opacity="0.2"/>
+    <ellipse cx="260" cy="382" rx="65" ry="20" fill="oklch(0% 0 0)" opacity="0.2"/>
     
     <!-- Main pin body -->
-    <circle cx="256" cy="180" r="90" fill="#FECC00"/>
+    <circle cx="256" cy="180" r="90" fill="oklch(86.42109% 0.176648 90.761)"/>
     
     <!-- Inner circle for detail -->
-    <circle cx="256" cy="180" r="60" fill="#006AA7"/>
-    <circle cx="256" cy="180" r="35" fill="#FECC00"/>
+    <circle cx="256" cy="180" r="60" fill="oklch(50.57829% 0.125899 244.461)"/>
+    <circle cx="256" cy="180" r="35" fill="oklch(86.42109% 0.176648 90.761)"/>
     
     <!-- Pin point/needle -->
-    <path d="M 256 270 L 220 370 L 256 390 L 292 370 Z" fill="#FECC00"/>
+    <path d="M 256 270 L 220 370 L 256 390 L 292 370 Z" fill="oklch(86.42109% 0.176648 90.761)"/>
     
     <!-- Highlight for 3D effect -->
-    <ellipse cx="226" cy="155" rx="25" ry="30" fill="#FFFFFF" opacity="0.35"/>
+    <ellipse cx="226" cy="155" rx="25" ry="30" fill="oklch(100% 0 0)" opacity="0.35"/>
   </g>
   
   <!-- Coordinate grid lines for navigation theme (subtle) -->
-  <g stroke="#FECC00" stroke-width="3" opacity="0.15" fill="none">
+  <g stroke="oklch(86.42109% 0.176648 90.761)" stroke-width="3" opacity="0.15" fill="none">
     <!-- Vertical lines -->
     <line x1="85" y1="50" x2="85" y2="130"/>
     <line x1="170" y1="50" x2="170" y2="130"/>

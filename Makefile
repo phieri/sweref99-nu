@@ -1,4 +1,4 @@
-SPLASH_BACKGROUND := \#006AA7
+SPLASH_BACKGROUND := oklch(50.57829% 0.125899 244.461)
 SPLASH_SIZES := 320x568-2 360x780-3 375x667-2 375x812-3 390x844-3 \
 	393x852-3 402x874-3 414x896-2 414x896-3 420x912-3 \
 	428x926-3 430x932-3 440x956-3
@@ -45,4 +45,4 @@ _site/images/splash-%.png: src/icon.svg Makefile
 	if [ "$$4" = landscape ]; then size=$${height}x$${width}; else size=$${width}x$${height}; fi; \
 	icon=$$(mktemp); trap 'rm -f "$$icon"' EXIT; \
 	rsvg-convert -w "$$icon_size" -h "$$icon_size" src/icon.svg -o "$$icon"; \
-	convert -size "$$size" xc:$(SPLASH_BACKGROUND) "$$icon" -gravity center -composite "$@"
+	convert -size "$$size" "xc:$(SPLASH_BACKGROUND)" "$$icon" -gravity center -composite "$@"

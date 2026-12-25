@@ -5,8 +5,8 @@
 	"categories": ["navigation", "utilities"],
 	"start_url": "/",
 	"display": "standalone",
-	"theme_color": "#006AA7",
-	"background_color": "#006AA7",
+	"theme_color": "oklch(50.57829% 0.125899 244.461)",
+	"background_color": "oklch(50.57829% 0.125899 244.461)",
 	"icons": [
 		{
 			"src": "/icon-192.png",
