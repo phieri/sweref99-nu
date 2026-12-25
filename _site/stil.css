@@ -59,6 +59,13 @@ header h1 {
 	text-decoration: none;
 }
 
+#share-app-btn {
+	border: 1px solid oklch(33.71211% 0.079242 241.477);
+	border-radius: 0.4rem;
+	background: oklch(44.92749% 0.108767 243.060);
+	color: oklch(100% 0 0);
+}
+
 h2 {
 	margin: 1.5rem 0 0.5rem;
 	font-size: 1.3rem;
@@ -70,7 +77,7 @@ p, ul {
 }
 
 a {
-	color: LinkText;
+	color: oklch(44.92749% 0.108767 243.060);
 }
 
 body > footer {
@@ -84,7 +91,7 @@ body > footer {
 	z-index: 1000;
 	padding: 0.75rem 1rem;
 	background: Canvas;
-	color: LinkText;
+	color: CanvasText;
 	border: 1px solid CanvasText;
 }
 
@@ -189,19 +196,14 @@ pre {
 	line-height: 1.2;
 }
 
-.coordinate-change-caption {
-	margin: 0 0 0.25rem;
-	font-size: 0.875rem;
-}
-
 @media (prefers-reduced-motion: no-preference) {
 	#pos-btn.first-visit-hint:not(:disabled) {
 		animation: start-hint 1.8s ease-in-out infinite;
 	}
 
 	@keyframes start-hint {
-		0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, AccentColor 50%, transparent); }
-		50% { box-shadow: 0 0 0 0.3rem color-mix(in srgb, AccentColor 35%, transparent); }
+		0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, AccentColor 50%, transparent); }
+		50% { box-shadow: 0 0 0 0.3rem color-mix(in oklch, AccentColor 35%, transparent); }
 	}
 }
 
@@ -244,12 +246,16 @@ pre {
 }
 
 .outofrange {
-	color: #a00000;
+	color: oklch(44.31839% 0.181862 29.234);
 }
 
 @media (prefers-color-scheme: dark) {
+	a {
+		color: oklch(76.60912% 0.108306 259.793);
+	}
+
 	.outofrange {
-		color: #ffb4ab;
+		color: oklch(83.83036% 0.089085 26.757);
 	}
 }
 
@@ -288,18 +294,22 @@ button {
 }
 
 button:not(.secondary):not(:disabled) {
-	border-color: AccentColor;
-	background: AccentColor;
-	color: AccentColorText;
+	border-color: oklch(33.71211% 0.079242 241.477);
+	background: oklch(44.92749% 0.108767 243.060);
+	color: oklch(100% 0 0);
 }
 
 button.secondary {
-	border-color: AccentColor;
-	background: color-mix(in srgb, Canvas 90%, AccentColor);
+	border-color: GrayText;
+	background: Canvas;
+	color: CanvasText;
 }
 
 button:disabled {
-	opacity: 0.65;
+	opacity: 1;
+	border-color: GrayText;
+	background: Canvas;
+	color: CanvasText;
 }
 
 button:disabled {
@@ -368,7 +378,7 @@ textarea:focus-visible {
 }
 
 #speed:hover {
-	opacity: 0.8;
+	text-decoration: underline;
 }
 
 dialog {
@@ -381,7 +391,7 @@ dialog {
 }
 
 dialog::backdrop {
-	background: rgb(0 0 0 / 0.4);
+	background: oklch(0% 0 0 / 40%);
 }
 
 dialog h3 {
@@ -458,7 +468,7 @@ dialog p {
 	background: Canvas;
 	border: 1px solid GrayText;
 	border-radius: 0.5rem;
-	box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+	box-shadow: 0 4px 16px oklch(0% 0 0 / 25%);
 }
 
 .install-banner[hidden] {
@@ -483,5 +493,19 @@ dialog p {
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	button:not(.secondary):not(:disabled) {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+
+	#share-app-btn {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
 	}
 }
