@@ -431,7 +431,7 @@ function initializeShareIcon(): void {
 		: /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua) ? 'apple'
 		: /Windows/i.test(ua) ? 'windows'
 		: 'default';
-	document.querySelectorAll('#share-btn [data-share-icon]').forEach((icon) => {
+	document.querySelectorAll('#share-btn [data-share-icon], #share-app-btn [data-share-icon]').forEach((icon) => {
 		icon.toggleAttribute('hidden', icon.getAttribute('data-share-icon') !== platform);
 	});
 }
@@ -1630,6 +1630,7 @@ function initializeApplication(): void {
 
 	const shareAppButton = document.getElementById('share-app-btn');
 	if (shareAppButton) {
+		initializeShareIcon();
 		const status = document.getElementById('share-app-status');
 		shareAppButton.addEventListener('click', async () => {
 			const shareData = { title: 'SWEREF 99 TM', url: 'https://sweref99.nu/' };
