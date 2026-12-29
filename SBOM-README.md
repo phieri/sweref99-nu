@@ -9,13 +9,13 @@ This repository contains Software Bill of Materials (SBOM) files for the sweref9
 
 ## Dependencies
 
-The current dependency set was reviewed against the workflow in `.github/workflows/ci.yml` and the root `package-lock.json` on 2026-12-24. The test stack remains intentionally minimal and uses a small set of transitive overrides required for compatibility and security in the Jest/Babel toolchain; no extra runtime libraries are added beyond the app’s static HTML, TypeScript, and browser-only coordinate logic.
+The current dependency set was reviewed against the workflow in `.github/workflows/ci.yml` and the root `package-lock.json` on 2026-12-29. The test stack remains intentionally minimal and uses a small set of transitive overrides required for compatibility and security in the Jest/Babel toolchain; no extra runtime libraries are added beyond the app’s static HTML, TypeScript, and browser-only coordinate logic.
 
 The project currently uses the following direct external components:
 
 ### Runtime Dependencies
-- **PROJ4JS** (GitHub release v2.23.0) - MIT License - Lightweight JavaScript coordinate transformation library
-  - The CI workflow downloads the PROJ4JS `dist.zip` asset for the pinned release tag `v2.23.0`; Jest installs the same version from npm as a development dependency to exercise real coordinate transformations. Keep both versions aligned.
+- **PROJ4JS** (GitHub release v2.23.1) - MIT License - Lightweight JavaScript coordinate transformation library
+  - The CI workflow downloads the PROJ4JS `dist.zip` asset for the pinned release tag `v2.23.1`; Jest installs the same version from npm as a development dependency to exercise real coordinate transformations. Keep both versions aligned.
 
 ### Build Dependencies
 - **TypeScript** (v7.1.2) - Apache License 2.0 - TypeScript compiler

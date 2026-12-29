@@ -4,6 +4,8 @@
 	font-size: 100%;
 	line-height: 1.5;
 	--container-max-width: 48rem;
+	--primary-color: oklch(44.92749% 0.108767 243.060);
+	--primary-border-color: oklch(33.71211% 0.079242 241.477);
 }
 
 * {
@@ -60,9 +62,9 @@ header h1 {
 }
 
 #share-app-btn {
-	border: 1px solid oklch(33.71211% 0.079242 241.477);
+	border: 1px solid var(--primary-border-color);
 	border-radius: 0.4rem;
-	background: oklch(44.92749% 0.108767 243.060);
+	background: var(--primary-color);
 	color: oklch(100% 0 0);
 }
 
@@ -77,7 +79,7 @@ p, ul {
 }
 
 a {
-	color: oklch(44.92749% 0.108767 243.060);
+	color: var(--primary-color);
 }
 
 body > footer {
@@ -93,11 +95,11 @@ body > footer {
 	background: Canvas;
 	color: CanvasText;
 	border: 1px solid CanvasText;
-}
 
-.skip-link:focus {
-	left: 1rem;
-	top: 1rem;
+	&:focus {
+		left: 1rem;
+		top: 1rem;
+	}
 }
 
 .sr-only {
@@ -121,6 +123,10 @@ details {
 	border: 1px solid GrayText;
 	border-radius: 0.5rem;
 	padding: 0 0.75rem;
+
+	&[open] {
+		padding-bottom: 0.75rem;
+	}
 }
 
 summary {
@@ -128,10 +134,6 @@ summary {
 	padding-block: 0.65rem;
 	cursor: pointer;
 	font-weight: 600;
-}
-
-details[open] {
-	padding-bottom: 0.75rem;
 }
 
 pre {
@@ -175,10 +177,18 @@ pre {
 }
 
 .control-icon {
+	display: block;
+	width: 1.5rem;
+	height: 1.5rem;
+	flex: none;
 	background: currentColor;
 	-webkit-mask: var(--icon) center / contain no-repeat;
 	mask: var(--icon) center / contain no-repeat;
 	forced-color-adjust: none;
+
+	&[hidden] {
+		display: none;
+	}
 }
 
 .copy-icon { --icon: url("copy.svg"); }
@@ -243,6 +253,10 @@ pre {
 	cursor: pointer;
 	user-select: none;
 	-webkit-user-select: none;
+
+	&:hover {
+		text-decoration: underline;
+	}
 }
 
 .outofrange {
@@ -271,16 +285,16 @@ pre {
 	gap: 0.5rem;
 	min-height: 48px;
 	cursor: pointer;
-}
 
-.sound-setting[hidden] {
-	display: none;
-}
+	&[hidden] {
+		display: none;
+	}
 
-.sound-setting input {
-	width: 1.25rem;
-	height: 1.25rem;
-	accent-color: AccentColor;
+	& input {
+		width: 1.25rem;
+		height: 1.25rem;
+		accent-color: AccentColor;
+	}
 }
 
 button {
@@ -294,8 +308,8 @@ button {
 }
 
 button:not(.secondary):not(:disabled) {
-	border-color: oklch(33.71211% 0.079242 241.477);
-	background: oklch(44.92749% 0.108767 243.060);
+	border-color: var(--primary-border-color);
+	background: var(--primary-color);
 	color: oklch(100% 0 0);
 }
 
@@ -310,9 +324,6 @@ button:disabled {
 	border-color: GrayText;
 	background: Canvas;
 	color: CanvasText;
-}
-
-button:disabled {
 	cursor: default;
 }
 
@@ -336,18 +347,7 @@ button:disabled {
 	width: 100%;
 }
 
-.control-icon {
-	display: block;
-	width: 1.5rem;
-	height: 1.5rem;
-	flex: none;
-}
-
-.control-icon[hidden] {
-	display: none;
-}
-
-@media (min-width: 48rem) {
+@media (width >= 48rem) {
 	.controls-row {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -377,10 +377,6 @@ textarea:focus-visible {
 	outline: none;
 }
 
-#speed:hover {
-	text-decoration: underline;
-}
-
 dialog {
 	max-width: min(90vw, 32rem);
 	padding: 1.25rem 2.5rem 1.25rem 1.25rem;
@@ -388,18 +384,18 @@ dialog {
 	border-radius: 0.5rem;
 	background: Canvas;
 	color: CanvasText;
-}
 
-dialog::backdrop {
-	background: oklch(0% 0 0 / 40%);
-}
+	&::backdrop {
+		background: oklch(0% 0 0 / 40%);
+	}
 
-dialog h3 {
-	margin: 0 0 0.5rem;
-}
+	& h3 {
+		margin: 0 0 0.5rem;
+	}
 
-dialog p {
-	margin: 0;
+	& p {
+		margin: 0;
+	}
 }
 
 #notification-dialog article {
@@ -469,10 +465,10 @@ dialog p {
 	border: 1px solid GrayText;
 	border-radius: 0.5rem;
 	box-shadow: 0 4px 16px oklch(0% 0 0 / 25%);
-}
 
-.install-banner[hidden] {
-	display: none;
+	&[hidden] {
+		display: none;
+	}
 }
 
 .install-banner-text {
