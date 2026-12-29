@@ -28,10 +28,8 @@ describe('iPhone startup images', () => {
 			const key = `${profile}-${orientation}`;
 			expect(seen.has(key)).toBe(false);
 			seen.add(key);
-			const mediaWidth = orientation === 'landscape' ? h : w;
-			const mediaHeight = orientation === 'landscape' ? w : h;
 			expect(link.getAttribute('media')).toBe(
-				`(device-width: ${mediaWidth}px) and (device-height: ${mediaHeight}px) and ` +
+				`(device-width: ${w}px) and (device-height: ${h}px) and ` +
 				`(-webkit-device-pixel-ratio: ${scale}) and (orientation: ${orientation})`
 			);
 			const png = readFileSync(`_site${path}`);

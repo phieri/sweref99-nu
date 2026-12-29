@@ -74,7 +74,7 @@ These are real repo-level pitfalls that are worth documenting for future agents:
 - Runtime issue: the app depends on HTTPS or localhost for geolocation and service worker behavior in browsers.
   - Workaround: run the app via a local server or use a secure origin; do not assume `file://` will work.
 - Local site issue: `make script.js` alone does not create `_site/proj4.js`, and the service worker precaches that file and icons.
-  - Workaround: for a full local browser test, follow the pinned PROJ4JS `v2.23.0` runtime download in `.github/workflows/ci.yml` and generate missing icons with `make icons` before serving `_site/`.
+  - Workaround: for a full local browser test, follow the pinned PROJ4JS `v2.23.1` runtime download in `.github/workflows/ci.yml` and generate missing icons with `make icons` before serving `_site/`.
 - Cache issue: stale installations continue to use old assets until the service worker cache version changes.
   - Workaround: increment `CACHE_VERSION` in `_site/sw.js` whenever user-visible behavior or assets change.
 

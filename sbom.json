@@ -39,9 +39,9 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "proj4js-2.23.0",
+      "bom-ref": "proj4js-2.23.1",
       "name": "PROJ4JS",
-      "version": "2.23.0",
+      "version": "2.23.1",
       "description": "JavaScript coordinate transformation library used at runtime and by the test suite",
       "scope": "required",
       "licenses": [
@@ -63,11 +63,11 @@
         },
         {
           "type": "distribution",
-          "url": "https://github.com/proj4js/proj4js/releases/download/v2.23.0/dist.zip"
+          "url": "https://github.com/proj4js/proj4js/releases/download/v2.23.1/dist.zip"
         },
         {
           "type": "distribution",
-          "url": "https://www.npmjs.com/package/proj4/v/2.23.0"
+          "url": "https://www.npmjs.com/package/proj4/v/2.23.1"
         }
       ]
     },
@@ -249,7 +249,7 @@
     {
       "ref": "sweref99-nu",
       "dependsOn": [
-        "proj4js-2.23.0",
+        "proj4js-2.23.1",
         "typescript-7.1.2",
         "babel-core-8.1.8",
         "babel-preset-env-8.1.5",
