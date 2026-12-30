@@ -2,12 +2,17 @@
 <html lang="sv-SE">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="color-scheme" content="light dark">
 		<meta name="format-detection" content="telephone=no">
 		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; object-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 		
 		<title>SWEREF 99 TM</title>
+
+		<link rel="stylesheet" href="/stil.css">
+		<link rel="modulepreload" href="/core.js">
+		<script src="proj4.js" defer></script>
+		<script type="module" src="script.js"></script>
 
 		<meta name="description" content="Visar koordinaterna för nuvarande GNSS-position i formatet SWEREF 99 TM.">
 		<meta name="keywords" content="SWEREF 99 TM, koordinater, GNSS, positionering, kartläggning, Sverige">
@@ -58,10 +63,6 @@
 		<link rel="icon" href="/icon-512.png" sizes="512x512" type="image/png">
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 
-		<link rel="stylesheet" href="/stil.css">
-
-		<script src="proj4.js" defer></script>
-		<script type="module" src="script.js"></script>
 	</head>
 	<body>
 		<a class="skip-link" href="#main-content">Hoppa till innehåll</a>
